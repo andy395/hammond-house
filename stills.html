@@ -1,5 +1,5 @@
 <!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23974429'/%3E%3Cpath d='M9 7V25M23 7V25M9 16H23' stroke='white' stroke-width='3'/%3E%3C/svg%3E"><title>Hammond House · Still views</title>
 <style>
 :root{font:14px/1.5 system-ui,sans-serif;color:#2d362f;background:#ecece6;--rust:#974429;--rule:#d8dad1}
@@ -123,6 +123,12 @@ body.night{color-scheme:dark;color:#f2efe9;--paper:#25302d;--rule:#536059;--rust
 #build-controls #inspect{background:#2c4036;color:white}
 @media(max-width:780px){.building #build-controls .build-row:first-child{grid-column:1/-1}.building #build-controls #build-step{grid-column:1/-1;grid-row:2;margin:0}.building #build-controls .build-row:nth-child(3){grid-row:3}.building #build-controls .build-row:nth-child(3) button{padding:6px;font-size:12px}}
 @media(max-height:520px){.building #build-controls .build-row:first-child{width:auto}.building #build-controls .build-row button{font-size:11px;padding:4px}.building #build-controls .build-row:nth-child(3){width:auto}}
+#offline-open{color:#884121;font-size:13px;font-weight:600;padding:8px}
+#offline-dialog{border:none;border-radius:15px;color:#28362f;background:#fbfaf6;padding:24px;max-width:min(92vw,445px);max-height:90dvh;line-height:1.45;margin:auto}
+#offline-dialog h2{font:normal 26px Georgia,serif}#offline-dialog p{margin:14px 0;font-size:14px}#offline-dialog::backdrop{background:#10261db0}
+#offline-dialog div{display:flex;gap:6px;flex-wrap:wrap}#offline-dialog button{background:#eae9e1;padding:10px 12px}#offline-dialog #download-view{background:#2c4137;color:white}#offline-state{font-weight:600;color:#843819}
+@media(max-height:520px){#offline-open{font-size:11px;padding:6px 4px}}
+#offline-dialog button[hidden]{display:none}
 dialog.hh-detail{margin:auto;inset:0;padding:0;color:#283832;background:#faf9f5;width:min(1030px,96vw);height:min(700px,95dvh);max-width:96vw;max-height:95dvh;border:0;border-radius:16px;box-shadow:0 18px 90px #10221b4d;font:14px/1.45 system-ui,sans-serif;overflow:hidden}
 dialog.hh-detail[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 .hh-detail::backdrop{background:#17252299;backdrop-filter:blur(4px)}
@@ -146,12 +152,78 @@ dialog.hh-detail[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 </style></head>
 <body class="stills"><header><div class="brand"><svg viewBox="0 0 47 43" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 39V10L28 3v36M3 23h25M13 39V14l30-8v33M13 27h30"/></svg><div><h1>Hammond House</h1><div class="eyebrow">Still views</div></div></div>
 <nav aria-label="View"><button>Overview</button><button>Entry</button><button>Pool side</button><button>End</button></nav>
-<div class="go"><a id="back3d" href="./">Interactive 3D</a><a href="full.html">Full model ↗</a></div></header>
+<div class="go"><a id="back3d" href="./">Interactive 3D</a><button id="offline-open">Offline</button><a href="full.html">Full model ↗</a></div></header>
 <main><div id="ground"></div><div id="still"><img id="photo" alt="Hammond House"></div>
 <div id="gallery-mode"><button id="outside">Exterior</button><button id="frame">Construction</button></div>
 </main>
 <footer><div class="zoom"><button aria-label="Zoom out">−</button><button id="size">Fit</button><button aria-label="Zoom in">+</button></div>
 <p id="still-caption" role="status"></p><a id="original" target="_blank" rel="noopener">Full size ↗</a></footer>
+<dialog id="offline-dialog" aria-labelledby="offline-title">
+ <h2 id="offline-title">Take the model offline</h2>
+ <p>Save about 6 MB in this browser. Open Hammond House here to use the 3D model, room views, electrical guide and stills without a connection.</p>
+ <p>Visual guide only. The original Full model, drawings and private records are excluded. Download your electrical draft separately.</p>
+ <p id="offline-state" role="status"></p>
+ <div><button id="download-view">Save offline</button><button id="forget-view" hidden>Remove copy</button><button id="close-view">Close</button></div>
+</dialog>
+<script>
+(()=>{
+ const dialog=document.getElementById('offline-dialog'),open=document.getElementById('offline-open');
+ const save=document.getElementById('download-view'),remove=document.getElementById('forget-view'),state=document.getElementById('offline-state');
+ const scope=new URL('./',location.href).href,worker=new URL('offline.js',scope).href,prefix='hh-visual-'+new URL(scope).pathname+'-';
+ const supported='serviceWorker' in navigator&&'caches' in window&&window.isSecureContext;
+ const sw=navigator.serviceWorker;
+ let busy=false;
+ function locking(value){busy=value;save.disabled=remove.disabled=value}
+ async function registration(){
+  const reg=await sw.getRegistration(scope);
+  if(!reg||reg.scope!==scope)return;
+  if([reg.active,reg.waiting,reg.installing].some(w=>w&&w.scriptURL!==worker))throw Error('Unrelated worker');
+  return reg;
+ }
+ async function inspect(){
+  if(!supported){state.textContent='Offline saving is unavailable in this browser.';save.hidden=true;return}
+  const reg=await registration();
+  const stamp=reg?.active&&await new Promise(resolve=>{
+   const msg=new MessageChannel(),timer=setTimeout(()=>resolve(''),5000);
+   msg.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data)};
+   reg.active.postMessage('status',[msg.port2]);
+  });
+  remove.hidden=!reg;save.hidden=!!stamp;
+  state.textContent=stamp?'Ready offline · Saved '+new Date(stamp).toLocaleString('en-AU')+'. Check here again before leaving coverage.':reg?'Offline copy incomplete. Remove it and save again while connected.':'No offline copy saved in this browser.';
+  open.textContent=stamp?'Offline ✓':'Offline';
+ }
+ open.onclick=async()=>{
+  dialog.showModal();if(busy)return;
+  locking(true);state.textContent='Checking this browser…';
+  try{await inspect()}catch{state.textContent='Unable to check the offline copy. Check browser storage settings.'}finally{locking(false)}
+ };
+ document.getElementById('close-view').onclick=()=>dialog.close();
+ save.onclick=async()=>{
+  locking(true);state.textContent='Saving and checking the public files…';
+  try{
+   await registration();
+   const reg=await sw.register(worker,{scope,updateViaCache:'none'});
+   const w=reg.installing||reg.waiting||reg.active;
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(reject,90000);
+    const onChange=()=>{if(w.state==='activated'||w.state==='redundant'){clearTimeout(timer);w.state==='activated'?resolve():reject()}};
+    w.addEventListener('statechange',onChange);onChange();
+
+   });
+   await inspect();
+  }catch{state.textContent='Could not confirm a complete copy. Check storage and connection, then retry.'}finally{locking(false)}
+ };
+ remove.onclick=async()=>{
+  locking(true);
+  try{
+   const reg=await registration();if(reg)await reg.unregister();
+   for(const name of await caches.keys())if(name.startsWith(prefix))await caches.delete(name);
+   await inspect();state.textContent='Offline model removed. Your saved electrical drafts are unchanged.';
+  }catch{state.textContent='Removal could not be confirmed. Check browser storage.'}finally{locking(false)}
+ };
+})();
+</script>
+
 <script>
 const el=id=>document.getElementById(id),img=el('photo'),box=el('still'),nav=document.querySelector('nav');
 const sets=[['Overview','Entry','Pool side','End'],['Foundations','Stumps','Bearers','Joists','Walls','Roof']];
