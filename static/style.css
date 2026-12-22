@@ -13,3 +13,5 @@ h3{font-size:16px;margin:0}.sheet p,#revision p,#access p{font-size:13px;line-he
 .plan button[data-pin^="C"]{top:55.5%;left:68.5%;border-radius:6px;border-color:var(--rust)}.plan button[data-pin="C2"]{left:50%;top:50%}
 #status:not(:empty){padding:10px 14px;background:#f3e4d6;border-radius:8px;margin-bottom:12px}
 @media(max-width:430px){.paper,.work aside{padding:14px}.spread #tabs button{font-size:13px;padding:8px 10px}.plan button{width:38px;height:38px;font-size:13px}header{gap:12px}nav a{font-size:13px}#revision{padding:11px}.sheet p{font-size:12px}#issue{width:100%}}
+
+.export{padding:1rem 0 0}.export p{font-size:.82rem;line-height:1.45;margin:.6rem 0}

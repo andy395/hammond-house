@@ -12,7 +12,7 @@
 <main class="work">
 <div class="intro"><div><small>{{ 'Assigned sample sheet' if field else 'Owner access' }} &nbsp; / &nbsp; Free trial</small>
 <h1>{{ 'Builder preview' if field else 'Site desk' }}</h1></div><button id="refresh">Refresh</button></div>
-<p class="notice">Fictional drawings only. Activity clears when the service sleeps or restarts.</p>
+<p class="notice">Fictional drawings only. {% if persistent %}Sample activity is saved in this rehearsal.{% else %}Activity clears when the service sleeps or restarts.{% endif %}</p>
 <div id="status" role="status" aria-live="polite"></div>
 <div id="content" hidden>
 <div class="grid">
@@ -40,6 +40,7 @@
 <input type="hidden" name="sheet"><input type="hidden" name="revision">
 <button id="preview">Builder preview ↗</button></form>
 <div id="sessions"></div></section>
+<section class="export"><a class="doc" href="/sample-pack.zip" id="export">Download sample register ↓</a><p>ZIP with both issued sheets, earlier issues and {% if persistent %}saved activity{% else %}up to 60 recent actions{% endif %}. Keep this copy private.</p></section>
 {% endif %}
 <div class="history"><h3>Recent activity</h3><span id="total"></span></div><div id="log"></div></aside>
 </div></div>

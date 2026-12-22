@@ -3,7 +3,12 @@ import hashlib
 import os
 import secrets
 import time
-from collections import OrderedDict, deque
+from collections import OrderedDict
+from history_store import Journal, INITIAL, ISSUE, drawings
+from io import BytesIO, StringIO
+from datetime import datetime, timezone
+import csv
+import zipfile
 from pathlib import Path
 from threading import RLock
 from flask import Flask, abort, jsonify, make_response, render_template, request, redirect, send_file
@@ -21,9 +26,9 @@ sessions={}
 challenges=OrderedDict()
 FIELD_COOKIE='__Host-hhfield'
 previews={}
-events=deque(maxlen=60)
-initial={'A':2,'B':1}
-revisions=initial.copy()
+initial=INITIAL
+journal=Journal(os.getenv('HH_SAMPLE_JOURNAL'))
+revisions=journal.revisions
 pdfs=Path(__file__).resolve().parent/'issued'
 locations={'A1':'Upper left','A2':'Upper right','B1':'Lower left','B2':'Lower right'}
 changes={'A':('C1','East cross member'),'B':('C2','Centre connection')}
@@ -76,7 +81,7 @@ def index():
     with lock:
         sweep()
         if configured() and request.cookies.get(COOKIE) in sessions:
-            return render_template('desk.html')
+            return render_template('desk.html',persistent=journal.persistent)
         if not configured():return render_template('login.html',client='',nonce='')
         key,nonce=secrets.token_urlsafe(32),secrets.token_urlsafe(32)
         while len(challenges)>=512:challenges.popitem(last=False)
@@ -157,7 +162,7 @@ def preview():
 
 @app.get('/field/')
 def field():
-    return render_template('desk.html',field=True)
+    return render_template('desk.html',field=True,persistent=journal.persistent)
 
 @app.post('/withdraw')
 def withdraw():
@@ -190,7 +195,7 @@ def state():
         s=current()
         field=field_view()
         keys=[s['sheet']] if field else list(sheets)
-        rows=[v for v in events if v['sheet'] in keys and
+        rows=[v for v in journal.recent() if v['sheet'] in keys and
               (not field or v['by']==s['ident'] and v['rev']==revisions[v['sheet']])]
         info=dict(field=field,session=s['ident'],sheets={k:describe(k) for k in keys},
                   actions=actions,events=rows[:20])
@@ -213,9 +218,10 @@ def drawing(key,rev):
                          etag=False,download_name=f'Hammond-sample-{key}-Rev-{rev}.pdf')
 
 def add_event(s,key,pin,action):
-    events.appendleft(dict(sheet=key,pin=pin,action=action,rev=revisions[key],
+    event=dict(sheet=key,pin=pin,action=action,rev=revisions[key]+int(action==ISSUE),
                            role='Builder preview' if field_view() else 'Owner',
-                           by=s['ident'],at=int(time.time())))
+                           by=s['ident'],at=int(time.time()))
+    journal.append(event)
 
 @app.post('/issue')
 def issue():
@@ -225,8 +231,7 @@ def issue():
     with lock:
         s=authorize(key)
         if data['revision']!=revisions[key] or revisions[key]!=initial[key]:abort(409)
-        revisions[key]+=1
-        add_event(s,key,changes[key][0],'Sample revision issued')
+        add_event(s,key,changes[key][0],ISSUE)
         return jsonify(ok=True)
 
 @app.post('/record')
@@ -241,6 +246,38 @@ def record():
         if data['action'] not in actions or data['pin'] not in pins(key,revisions[key]):abort(400)
         if field_view() and data['action']==actions[0]:
             if revisions[key] in s['received']:return jsonify(ok=True)
-            s['received'].add(revisions[key])
         add_event(s,key,data['pin'],data['action'])
+        if field_view() and data['action']==actions[0]:s['received'].add(revisions[key])
         return jsonify(ok=True)
+
+@app.get('/sample-pack.zip')
+def pack():
+    with lock:
+        current()
+        rows=journal.recent(-1)
+        issued=revisions.copy()
+    buf=BytesIO()
+    register=StringIO(newline='')
+    writer=csv.writer(register)
+    writer.writerow(['Sample only','Revision','Status','Drawing','Location','Action','Role','Time (UTC)'])
+    def entry(sheet,rev,*fields):
+        status='Current' if rev==issued[sheet] else 'Earlier issue'
+        writer.writerow([f'Sheet {sheet}',rev,status,f'{sheet}-{rev}.pdf',*fields])
+    for key,rev in issued.items():
+        entry(key,rev,'','Current at export','','')
+    for e in reversed(rows):
+        entry(e['sheet'],e['rev'],e['pin'],e['action'],e['role'],
+              datetime.fromtimestamp(e['at'],timezone.utc).isoformat())
+    with zipfile.ZipFile(buf,'w',compression=zipfile.ZIP_DEFLATED) as out:
+        out.writestr('Sample register.csv',register.getvalue().encode('utf-8-sig'))
+        out.writestr('Read me.txt','Hammond House sample only. Never use for construction.\n'
+            'Check the live desk for changes. This copy cannot be recalled.\n'
+            'Exported at '+datetime.now(timezone.utc).isoformat()+'\n'
+            +('Saved sample history.\n' if journal.persistent else 'Up to 60 most recent sample actions since the last service start.\n')
+            +'A receipt acknowledges a drawing only. It does not authorise work.\n')
+        for (sheet,rev),pdf in drawings().items():
+            if rev<=issued[sheet]:
+                out.writestr(f'{sheet}-{rev}.pdf',pdf)
+    buf.seek(0)
+    return send_file(buf,mimetype='application/zip',as_attachment=True,download_name='Hammond-House-sample.zip',
+                     conditional=False,etag=False)
