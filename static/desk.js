@@ -1,6 +1,8 @@
 const $=id=>document.getElementById(id);
 const field=location.pathname.startsWith('/field/');
+const guest=document.body.dataset.guest==='yes';
 const prefix=field?'/field/':'/';
+let pairedId;
 let key,pin,data,closed=false,busy=false,readId=0,changed=false;
 const say=text=>$('status').textContent=text;
 function end(){
@@ -8,8 +10,8 @@ function end(){
  document.querySelector('main').replaceChildren();
  document.querySelector('nav').remove();
  const h=document.createElement('h1'),p=document.createElement('p');
- h.textContent=field?'Preview closed':'Session ended';
- p.textContent=field?'Close this tab. Start a new preview from the owner desk.':'Reload this page to sign in again.';
+ h.textContent=field&&!guest?'Preview closed':'Session ended';
+ p.textContent=guest?'This test is closed. You can create a new test from the owner desk.':field?'Close this tab. Start a new preview from the owner desk.':'Reload this page to sign in again.';
  document.querySelector('main').append(h,p);
 }
 async function api(path,body){
@@ -20,8 +22,9 @@ async function api(path,body){
 function fail(e){
  if(closed)return;
  if([401,403].includes(e.code))return end();
+ if(e.code===400||e.code===429){say('Check the email address and the number of open assignments.');return}
  if(e.code===409){
-  say('The assignment or revision changed. Nothing was submitted. Review the current sheet.');
+  say('Check the current revision or withdraw the existing test. If your session is ending, sign in again.');
   refresh();return;
  }
  $('content').hidden=true;
@@ -68,6 +71,7 @@ function select(k,p){
   $('other').textContent=before?'Proposed PDF ↗':'Previous PDF ↗';
   $('issue').hidden=!before;
   $('scope').textContent='Open only Sheet '+k+' in a new tab for up to 30 minutes. A new preview replaces this browser’s previous one. No invitations are sent.';
+  if($('grant'))$('grantNote').textContent='Only Sheet '+k+' Rev '+sheet.rev+' for up to 30 minutes. Use your own Gmail or Google Workspace address. No email is sent.';
   $('launch').elements.sheet.value=k;$('launch').elements.revision.value=sheet.rev;
  }
 }
@@ -87,15 +91,26 @@ function render(next){
  if(!$('action').options.length)for(const a of data.actions)$('action').add(new Option(a,a));
  select(key,pin);
  if(!field){
-  $('count').textContent=data.previews.length+' active';
+  $('count').textContent=data.previews.filter(x=>!x.pending).length+' active'+(data.previews.some(x=>x.pending)?' · '+data.previews.filter(x=>x.pending).length+' pending':'');
   const sessions=$('sessions');sessions.replaceChildren();
+  if($('grant')){
+   const test=data.previews.find(x=>x.email);
+   $('grant').hidden=!!test;
+   $('pairing').hidden=!test?.pending;
+   if(!test?.pending||test.id!==pairedId){
+    $('testcode').textContent='';pairedId=undefined;
+   }
+   $('testUrl').textContent=location.host+'/test';
+   $('pairHint').textContent=pairedId?'The code works once. Keep it private.':'The code is shown once. Withdraw this test to create a new one.';
+  }
   for(const item of data.previews){
    const card=document.createElement('div'),label=document.createElement('div');
-   const when=new Date(item.created*1000).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit',second:'2-digit'});
+   const when=new Date(item.expires*1000).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
    label.append(text('strong','Sheet '+item.sheet+' · Rev '+data.sheets[item.sheet].rev),
-    text('span',(item.received?'Received':'Awaiting receipt')+' · '+when));
+    text('span',(item.pending?'Code expires':item.received?'Received · Ends':'Awaiting receipt · Ends')+' '+when));
+   if(item.email)label.append(text('span',(item.pending?'Waiting for sign-in · ':'Signed in · ')+item.email));
    card.append(label,button('Withdraw',()=>perform(async()=>{
-    await api('withdraw',{id:item.id});await refresh();say('Preview access withdrawn. Previously opened files may still be visible.');
+    await api('withdraw',{id:item.id});await refresh();say('Access withdrawn. Previously opened files may still be visible.');
    })));sessions.append(card);
   }
  }
@@ -134,10 +149,22 @@ $('entry').onsubmit=e=>{
  });
 };
 if(!field){
+ if($('grant'))$('grant').onsubmit=e=>{
+  e.preventDefault();
+  const email=$('address').value.trim(),revision=data.sheets[key].rev;
+  if(!confirm('Test '+email+' with Sheet '+key+' Rev '+revision+'? Use only your own second account. No email will be sent.'))return;
+  perform(async()=>{
+   const result=await api('grant',{email,sheet:key,revision});
+   if(closed)return;
+   pairedId=result.id;
+   $('testcode').textContent=result.code;
+   $('address').value='';await refresh();say('Code created. Follow the steps under Test on another device.');
+  });
+ };
  $('launch').onsubmit=()=>{say('Opening a separate preview. Keep this owner tab private.');setTimeout(refresh,1000)};
  $('issue').onclick=()=>perform(async()=>{
   const s=data.sheets[key];
-  if(!confirm('Issue sample Sheet '+key+' Rev '+(s.rev+1)+'? Active previews will use the new revision and need a fresh receipt.'))return;
+  if(!confirm('Issue sample Sheet '+key+' Rev '+(s.rev+1)+'? Previews will need a new receipt. Any independent access to this sheet will end.'))return;
   await api('issue',{sheet:key,revision:s.rev});await refresh();
  });
 }

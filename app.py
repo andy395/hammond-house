@@ -1,5 +1,6 @@
 """Temporary access rehearsal. One worker, sample content only, no project storage."""
 import hashlib
+import re
 import os
 import secrets
 import time
@@ -26,6 +27,11 @@ sessions={}
 challenges=OrderedDict()
 FIELD_COOKIE='__Host-hhfield'
 previews={}
+# Only this isolated, ephemeral demo can run the owner's second-account rehearsal.
+guest_enabled=(SITE=='https://hammond-house-trial.onrender.com'
+               and not os.getenv('HH_SAMPLE_JOURNAL')
+               and os.getenv('HH_SAMPLE_GUESTS')!='disabled')
+pending={}
 initial=INITIAL
 journal=Journal(os.getenv('HH_SAMPLE_JOURNAL'))
 revisions=journal.revisions
@@ -53,6 +59,8 @@ def sweep():
         if sessions[k]['expiry']<=now:sessions.pop(k)
     for k,s in list(previews.items()):
         if s['expiry']<=now or s['parent'] not in sessions:previews.pop(k)
+    for k,g in list(pending.items()):
+        if g['redeem_by']<=now or g['parent'] not in sessions:pending.pop(k)
     while challenges and next(iter(challenges.values()))[0]<=now:challenges.popitem(last=False)
 
 @app.before_request
@@ -77,16 +85,22 @@ def cookie(resp,key,age,name=COOKIE):
     return resp
 
 @app.get('/')
+@app.get('/test')
 def index():
+    testing=request.path=='/test'
+    if testing and not guest_enabled:abort(404)
     with lock:
         sweep()
         if configured() and request.cookies.get(COOKIE) in sessions:
-            return render_template('desk.html',persistent=journal.persistent)
+            if testing:return render_template('login.html',client='',nonce='',separate=True,testing=True)
+            return render_template('desk.html',persistent=journal.persistent,guests=guest_enabled)
+        if configured() and request.cookies.get(FIELD_COOKIE) in previews:
+            return redirect('/field/')
         if not configured():return render_template('login.html',client='',nonce='')
         key,nonce=secrets.token_urlsafe(32),secrets.token_urlsafe(32)
         while len(challenges)>=512:challenges.popitem(last=False)
-        challenges[key]=(time.monotonic()+600,nonce)
-        return cookie(render_template('login.html',client=CLIENT,nonce=nonce),key,600)
+        challenges[key]=(time.monotonic()+600,nonce,testing)
+        return cookie(render_template('login.html',client=CLIENT,nonce=nonce,testing=testing,guests=guest_enabled),key,600)
 
 @app.post('/signin')
 def signin():
@@ -101,8 +115,7 @@ def signin():
         sub,email=claims['sub'],claims['email']
         match=hashlib.sha256((sub+'\n'+email.casefold()).encode()).hexdigest()
         if (claims.get('email_verified') is not True or claims.get('nonce')!=challenge[1] or
-            claims.get('azp',CLIENT)!=CLIENT or claims.get('aud')!=CLIENT or
-            not secrets.compare_digest(match,OWNER)):abort(403)
+            claims.get('azp',CLIENT)!=CLIENT or claims.get('aud')!=CLIENT or not isinstance(sub,str) or not sub):abort(403)
     except (ValueError,KeyError,AttributeError,TypeError):
         abort(403)
     except Exception as error:
@@ -110,6 +123,30 @@ def signin():
         abort(503)
     key=secrets.token_urlsafe(32)
     with lock:
+        sweep()
+        if time.monotonic()>=challenge[0]:abort(403)
+        owner_match=secrets.compare_digest(match,OWNER)
+        if challenge[2]:
+            if owner_match:abort(403)
+            address=email.casefold()
+            domain=address.rpartition('@')[2]
+            if not guest_enabled or (domain!='gmail.com' and claims.get('hd')!=domain):
+                abort(403)
+            grant=pending.get(address)
+            if not grant or grant['rev']!=revisions[grant['sheet']]:abort(403)
+            code=data.get('code','')
+            if (not isinstance(code,str) or not re.fullmatch('[0-9]{8}',code) or
+                    not secrets.compare_digest(grant['code'],code)):
+                grant['attempts']-=1
+                if grant['attempts']<=0:pending.pop(address)
+                abort(403)
+            pending.pop(address)
+            for name in ('code','attempts','redeem_by'):
+                grant.pop(name)
+            previews[key]=grant
+            response=cookie(jsonify(ok=True,field=True),key,1800,FIELD_COOKIE)
+            return cookie(response,'',0)
+        if not owner_match:abort(403)
         sessions[key]=dict(expiry=time.monotonic()+3600,ident=secrets.token_hex(10))
     return cookie(jsonify(ok=True),key,3600)
 
@@ -145,6 +182,27 @@ def signout():
         sweep()
     return cookie(jsonify(ok=True),'',0,name)
 
+@app.post('/grant')
+def grant():
+    if not guest_enabled:abort(404)
+    data=body('email','sheet','revision')
+    sheet=data['sheet']
+    if not isinstance(sheet,str) or not isinstance(data['email'],str):abort(400)
+    email=data['email'].strip().lower()
+    if len(email)>254 or not re.fullmatch(r'[a-z0-9._+%-]+@[a-z0-9.-]+[.][a-z]{2,}',email):abort(400)
+    with lock:
+        owner=authorize(sheet)
+        if data['revision']!=revisions[sheet]:abort(409)
+        if pending or any('email' in v for v in previews.values()):abort(409)
+        if owner['expiry']-time.monotonic()<60:abort(409)
+        if len(previews)+len(pending)>=12:abort(429)
+        pending[email]=dict(parent=request.cookies[COOKIE],sheet=sheet,rev=revisions[sheet],
+            code=f'{secrets.randbelow(100000000):08d}',attempts=5,
+            redeem_by=min(owner['expiry'],time.monotonic()+600),
+            email=email,ident=secrets.token_hex(10),expiry=min(owner['expiry'],time.monotonic()+1800),
+            created=int(time.time()),received=set())
+        return jsonify(ok=True,id=pending[email]['ident'],code=pending[email]['code'])
+
 @app.post('/preview')
 def preview():
     if request.mimetype!='application/x-www-form-urlencoded':abort(400)
@@ -153,7 +211,7 @@ def preview():
         owner=authorize(sheet)
         if request.form.get('revision')!=str(revisions[sheet]):abort(409)
         previews.pop(request.cookies.get(FIELD_COOKIE),None)
-        if len(previews)>=12:abort(429)
+        if len(previews)+len(pending)>=12:abort(429)
         key=secrets.token_urlsafe(32)
         previews[key]=dict(parent=request.cookies[COOKIE],sheet=sheet,ident=secrets.token_hex(10),
                            expiry=min(owner['expiry'],time.monotonic()+1800),
@@ -162,13 +220,18 @@ def preview():
 
 @app.get('/field/')
 def field():
-    return render_template('desk.html',field=True,persistent=journal.persistent)
+    with lock:
+        return render_template('desk.html',field=True,persistent=journal.persistent,guest='email' in current())
 
 @app.post('/withdraw')
 def withdraw():
     data=body('id')
     with lock:
         current()
+        for address,g in list(pending.items()):
+            if g['ident']==data['id']:
+                pending.pop(address)
+                return jsonify(ok=True)
         for k,s in list(previews.items()):
             if s['ident']==data['id']:
                 previews.pop(k)
@@ -197,14 +260,19 @@ def state():
         keys=[s['sheet']] if field else list(sheets)
         rows=[v for v in journal.recent() if v['sheet'] in keys and
               (not field or v['by']==s['ident'] and v['rev']==revisions[v['sheet']])]
-        info=dict(field=field,session=s['ident'],sheets={k:describe(k) for k in keys},
+        def until(deadline):
+            return int(time.time()+deadline-time.monotonic())
+        info=dict(expires=until(s['expiry']),field=field,session=s['ident'],sheets={k:describe(k) for k in keys},
                   actions=actions,events=rows[:20])
         if field:
             info['received']=revisions[s['sheet']] in s['received']
         else:
-            info['previews']=[dict(id=v['ident'],sheet=v['sheet'],created=v['created'],
+            info['previews']=[dict(id=v['ident'],sheet=v['sheet'],created=v['created'],email=v.get('email'),expires=until(v['expiry']),
                                   received=revisions[v['sheet']] in v['received'])
                               for v in previews.values()]
+            if guest_enabled:
+                info['previews'].extend(dict(id=v['ident'],sheet=v['sheet'],created=v['created'],
+                    email=v['email'],pending=True,expires=until(v['redeem_by']),received=False) for v in pending.values())
         return jsonify(info)
 
 @app.get('/sheet/<key>/<int:rev>.pdf')
@@ -219,7 +287,7 @@ def drawing(key,rev):
 
 def add_event(s,key,pin,action):
     event=dict(sheet=key,pin=pin,action=action,rev=revisions[key]+int(action==ISSUE),
-                           role='Builder preview' if field_view() else 'Owner',
+                           role=('Builder' if 'email' in s else 'Builder preview') if field_view() else 'Owner',
                            by=s['ident'],at=int(time.time()))
     journal.append(event)
 
@@ -232,6 +300,10 @@ def issue():
         s=authorize(key)
         if data['revision']!=revisions[key] or revisions[key]!=initial[key]:abort(409)
         add_event(s,key,changes[key][0],ISSUE)
+        # The owner approved exactly one issue. No guest inherits a later issue.
+        for group in (pending,previews):
+            for token,grant in list(group.items()):
+                if grant.get('email') and grant['sheet']==key:group.pop(token)
         return jsonify(ok=True)
 
 @app.post('/record')

@@ -11,10 +11,18 @@
 <path d="M47 214V239L52 241V216M202 277V307L207 305V277M310 249V276L315 274V247M420 216V242L425 241V215M501 193V219L507 217V191M137 252V276L142 278V253"/>
 <path d="M52 125L116 83 188 169Z" fill="url(#hatch)"/></g></svg>
 <small>Design · Construction · Living</small></section>
-<section class="panel"><small>Owner access &nbsp; / &nbsp; Free trial</small><h1>Site desk</h1>
-{% if client %}<p>Sign in with the Google account registered for this project.</p>
+<section class="panel"><small>{{ 'Second account' if testing else 'Owner access' }} &nbsp; / &nbsp; Free trial</small>
+<h1>{{ 'Test access' if testing else 'Site desk' }}</h1>
+{% if client %}
+{% if testing %}
+<p>Enter the code from your owner desk. Then sign in with your second Google account to open one sample drawing.</p>
+<label class="code-label" for="pair">8-digit code</label>
+<input id="pair" type="text" inputmode="numeric" maxlength="8" autocomplete="off" pattern="[0-9]{8}" spellcheck="false" placeholder="00000000">
+{% else %}<p>Sign in with the Google account registered for this project.</p>{% endif %}
 <div id="sign" data-client="{{client}}" data-challenge="{{nonce}}"></div><p id="status" role="status">Loading Google sign-in…</p>
 <script defer src="/static/login.js"></script><script defer src="https://accounts.google.com/gsi/client"></script>
+{% if guests %}<a class="test-link" href="{{ '/' if testing else '/test' }}">{{ 'Owner sign-in' if testing else 'Use a test code' }}</a>{% endif %}
+{% elif separate %}<p>You’re signed in as owner here. Open this address on a second device or in a private window to try the assigned drawing.</p><a href="/">Back to the owner desk</a>
 {% else %}<p>Owner sign-in is being set up. The site desk is locked.</p>{% endif %}
 <footer>Sample drawings only. No construction records are stored here.<br><a href="https://andy395.github.io/hammond-house/" rel="noreferrer">Open the public model ↗</a></footer>
 </section></main></body></html>

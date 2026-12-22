@@ -3,15 +3,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/static/style.css">
 <script src="/static/desk.js" defer></script>
-<title>Hammond House · {{ 'Builder preview' if field else 'Site desk' }}</title>
+<title>Hammond House · {{ 'Assigned drawing' if guest else 'Builder preview' if field else 'Site desk' }}</title>
 </head>
-<body>
+<body data-guest="{{ 'yes' if guest else 'no' }}">
 <header><div class="brand">Hammond House</div>
 <nav>{% if not field %}<a href="https://andy395.github.io/hammond-house/" target="_blank" rel="noreferrer">Public model ↗</a>{% endif %}
-<button id="out">{{ 'End preview' if field else 'Sign out' }}</button></nav></header>
+<button id="out">{{ 'End preview' if field and not guest else 'Sign out' }}</button></nav></header>
 <main class="work">
 <div class="intro"><div><small>{{ 'Assigned sample sheet' if field else 'Owner access' }} &nbsp; / &nbsp; Free trial</small>
-<h1>{{ 'Builder preview' if field else 'Site desk' }}</h1></div><button id="refresh">Refresh</button></div>
+<h1>{{ 'Assigned drawing' if guest else 'Builder preview' if field else 'Site desk' }}</h1></div><button id="refresh">Refresh</button></div>
 <p class="notice">Fictional drawings only. {% if persistent %}Sample activity is saved in this rehearsal.{% else %}Activity clears when the service sleeps or restarts.{% endif %}</p>
 <div id="status" role="status" aria-live="polite"></div>
 <div id="content" hidden>
@@ -39,6 +39,20 @@
 <form id="launch" action="/preview" method="post" target="_blank" rel="noopener">
 <input type="hidden" name="sheet"><input type="hidden" name="revision">
 <button id="preview">Builder preview ↗</button></form>
+{% if guests %}
+<section class="test-access">
+<small>Test on another device</small>
+<form id="grant" autocomplete="off">
+<label>Your second Google email<input required type="email" id="address" maxlength="254" autocomplete="off"></label>
+<p id="grantNote"></p><button class="primary">Create test code</button>
+</form>
+<div id="pairing" hidden>
+<p>Keep this tab open. On another device or in a private window, open <b id="testUrl"></b> and use your second Google account.</p>
+<output id="testcode" aria-label="One-time test code"></output>
+<p id="pairHint"></p>
+</div>
+</section>
+{% endif %}
 <div id="sessions"></div></section>
 <section class="export"><a class="doc" href="/sample-pack.zip" id="export">Download sample register ↓</a><p>ZIP with both issued sheets, earlier issues and {% if persistent %}saved activity{% else %}up to 60 recent actions{% endif %}. Keep this copy private.</p></section>
 {% endif %}

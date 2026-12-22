@@ -15,3 +15,14 @@ h3{font-size:16px;margin:0}.sheet p,#revision p,#access p{font-size:13px;line-he
 @media(max-width:430px){.paper,.work aside{padding:14px}.spread #tabs button{font-size:13px;padding:8px 10px}.plan button{width:38px;height:38px;font-size:13px}header{gap:12px}nav a{font-size:13px}#revision{padding:11px}.sheet p{font-size:12px}#issue{width:100%}}
 
 .export{padding:1rem 0 0}.export p{font-size:.82rem;line-height:1.45;margin:.6rem 0}
+
+#grant{margin-top:18px}#grant input{display:block;padding:10px;width:100%;font:inherit;border:1px solid var(--line);border-radius:8px}#sessions span{overflow-wrap:anywhere}
+
+.test-access{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.test-access #grant{margin-top:8px}.test-access button{width:100%}
+#pairing{padding:12px;background:#eff2e9;border-radius:8px;margin-top:10px}
+#testUrl{overflow-wrap:anywhere}#testcode{display:block;text-align:center;letter-spacing:.16em;font:600 24px/1.5 monospace;user-select:all;color:var(--green)}
+.code-label{display:block;font-weight:600;margin:20px 0 6px}#pair{box-sizing:border-box;width:100%;font:22px monospace;letter-spacing:.18em;padding:10px;border-radius:8px;border:1px solid #718074}
+.test-link,#status button{font-size:14px;margin-top:10px}
+#sessions>div{flex-wrap:nowrap}#sessions>div>div{min-width:0}
+[hidden]{display:none!important}
