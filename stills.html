@@ -118,6 +118,31 @@ body.night{color-scheme:dark;color:#f2efe9;--paper:#25302d;--rule:#536059;--rust
 @media(max-width:1210px){#info{display:none}}
 @media(max-width:675px) and (min-height:521px){#model-mode{display:grid;grid-template-columns:repeat(3,1fr);width:min(96%,380px);gap:1px}#model-mode .room-link,#model-mode button{font-size:12px;padding:7px 3px}}
 @media(max-height:520px){#model-mode .room-link{font-size:11px;padding:5px 6px}}
+#build-controls .build-row:first-child{gap:4px}
+#build-controls .build-row:first-child strong{margin-right:auto}
+#build-controls #inspect{background:#2c4036;color:white}
+@media(max-width:780px){.building #build-controls .build-row:first-child{grid-column:1/-1}.building #build-controls #build-step{grid-column:1/-1;grid-row:2;margin:0}.building #build-controls .build-row:nth-child(3){grid-row:3}.building #build-controls .build-row:nth-child(3) button{padding:6px;font-size:12px}}
+@media(max-height:520px){.building #build-controls .build-row:first-child{width:auto}.building #build-controls .build-row button{font-size:11px;padding:4px}.building #build-controls .build-row:nth-child(3){width:auto}}
+dialog.hh-detail{margin:auto;inset:0;padding:0;color:#283832;background:#faf9f5;width:min(1030px,96vw);height:min(700px,95dvh);max-width:96vw;max-height:95dvh;border:0;border-radius:16px;box-shadow:0 18px 90px #10221b4d;font:14px/1.45 system-ui,sans-serif;overflow:hidden}
+dialog.hh-detail[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.hh-detail::backdrop{background:#17252299;backdrop-filter:blur(4px)}
+.hh-detail .hd-top,.hh-detail .hd-float,.hh-detail .hd-tabs,.hh-detail .hd-source,.hh-detail .hd-panel label{display:flex;align-items:center;gap:6px}
+.hh-detail .hd-top{border-bottom:1px solid #d9ded6;justify-content:space-between;padding:18px 24px}
+.hh-detail h2{font:normal 30px/1.2 Georgia,serif;letter-spacing:-.8px;margin:4px 0 0;color:#263831}
+.hh-detail small{display:block;color:#626c64;font-size:12px;line-height:1.5}.hh-detail .hd-top small{text-transform:uppercase;color:#9c4625;letter-spacing:1.4px;font-size:10px;font-weight:700}
+.hh-detail .hd-layout{display:grid;grid-template-columns:1.65fr minmax(360px,1fr);min-height:0}
+.hh-detail .hd-stage{min-height:0;position:relative;background:radial-gradient(ellipse at 45% 37%,#fffefa,#e2e3dc);overflow:hidden}
+.hh-detail .hd-host{position:absolute;inset:0}.hh-detail .hd-float{position:absolute;left:14px;top:14px}
+.hh-detail .hd-stage span{position:absolute;bottom:14px;left:0;right:0;text-align:center;pointer-events:none;font-size:12px;color:#44594e}
+.hh-detail .hd-panel{overflow:auto;padding:22px;min-height:0}
+.hh-detail button{height:auto;min-height:36px;display:flex;align-items:center;justify-content:center;padding:8px 10px;font:600 13px/1.3 system-ui;color:#34483f;background:#fffefa;border:1px solid #d3d9d0;border-radius:7px;white-space:normal;cursor:pointer}
+.hh-detail button:hover{background:#eee6da}.hh-detail button[disabled]{opacity:.55;cursor:default}.hh-detail button[aria-pressed=true]{background:#264337;color:white;border-color:#264337}
+.hh-detail .hd-tabs button{flex:1;padding:8px 4px;min-height:50px}.hh-detail .hd-description{margin:15px 0 9px;color:#85401e;font-weight:600}
+.hh-detail .hd-panel label{justify-content:space-between;font-size:13px;margin-bottom:15px}.hh-detail input{max-width:50%;width:50%;accent-color:#93452a}
+.hh-detail .hd-parts{display:grid;grid-template-columns:1fr 1fr;gap:6px;counter-reset:piece}.hh-detail .hd-parts button{justify-content:flex-start;text-align:left;gap:8px}.hh-detail .hd-parts button:before{content:counter(piece,decimal-leading-zero);counter-increment:piece;font:11px monospace;opacity:.75}
+.hh-detail .hd-hint{padding:13px;background:#eceee7;border-radius:8px;margin:15px 0;font-size:14px;color:#33453e;text-align:left}.hh-detail .hd-source:not(:empty){margin-bottom:12px}
+@media(max-width:760px) and (orientation:portrait){.hh-detail .hd-layout{grid-template-columns:1fr;grid-template-rows:44% 56%}.hh-detail .hd-top{padding:11px 15px}.hh-detail h2{font-size:23px}.hh-detail .hd-panel{padding:12px}.hh-detail .hd-stage span{bottom:6px;font-size:11px}.hh-detail .hd-float{left:7px;top:7px}.hh-detail .hd-description{margin:10px 0 6px}.hh-detail button{font-size:12px;padding:6px}.hh-detail .hd-parts button{min-height:37px}}
+@media(max-height:520px) and (orientation:landscape){.hh-detail .hd-layout{grid-template-columns:1fr minmax(280px,45%)}.hh-detail .hd-top{padding:6px 14px}.hh-detail h2{font-size:19px}.hh-detail .hd-panel{padding:10px}.hh-detail .hd-top small,.hh-detail .hd-stage span{display:none}}
 </style></head>
 <body class="stills"><header><div class="brand"><svg viewBox="0 0 47 43" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 39V10L28 3v36M3 23h25M13 39V14l30-8v33M13 27h30"/></svg><div><h1>Hammond House</h1><div class="eyebrow">Still views</div></div></div>
 <nav aria-label="View"><button>Overview</button><button>Entry</button><button>Pool side</button><button>End</button></nav>
