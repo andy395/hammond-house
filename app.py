@@ -264,6 +264,10 @@ def state():
             return int(time.time()+deadline-time.monotonic())
         info=dict(expires=until(s['expiry']),field=field,session=s['ident'],sheets={k:describe(k) for k in keys},
                   actions=actions,events=rows[:20])
+        for key,desc in info['sheets'].items():
+            desc['opened']=(key,desc['rev']) in s.get('opened',())
+            if not field:
+                desc['proposalOpened']=(key,initial[key]+1) in s.get('opened',())
         if field:
             info['received']=revisions[s['sheet']] in s['received']
         else:
@@ -279,11 +283,14 @@ def state():
 @app.get('/field/sheet/<key>/<int:rev>.pdf')
 def drawing(key,rev):
     with lock:
-        authorize(key)
+        session=authorize(key)
         if rev not in (initial[key],initial[key]+1):abort(404)
         if field_view() and rev!=revisions[key]:abort(409,'This sample revision has changed. Refresh the builder view.')
-        return send_file(pdfs/f'{key}-{rev}.pdf',mimetype='application/pdf',conditional=False,
+        response=send_file(pdfs/f'{key}-{rev}.pdf',mimetype='application/pdf',conditional=False,
                          etag=False,download_name=f'Hammond-sample-{key}-Rev-{rev}.pdf')
+        if request.method=='GET' and response.status_code==200:
+            session.setdefault('opened',set()).add((key,rev))
+        return response
 
 def add_event(s,key,pin,action):
     event=dict(sheet=key,pin=pin,action=action,rev=revisions[key]+int(action==ISSUE),
@@ -299,6 +306,7 @@ def issue():
     with lock:
         s=authorize(key)
         if data['revision']!=revisions[key] or revisions[key]!=initial[key]:abort(409)
+        if (key,revisions[key]+1) not in s.get('opened',()):abort(412)
         add_event(s,key,changes[key][0],ISSUE)
         # The owner approved exactly one issue. No guest inherits a later issue.
         for group in (pending,previews):
@@ -316,6 +324,7 @@ def record():
         s=authorize(key)
         if data['session']!=s['ident'] or data['revision']!=revisions[key]:abort(409)
         if data['action'] not in actions or data['pin'] not in pins(key,revisions[key]):abort(400)
+        if data['action']==actions[0] and (key,revisions[key]) not in s.get('opened',()):abort(412)
         if field_view() and data['action']==actions[0]:
             if revisions[key] in s['received']:return jsonify(ok=True)
         add_event(s,key,data['pin'],data['action'])

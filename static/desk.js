@@ -23,6 +23,7 @@ function fail(e){
  if(closed)return;
  if([401,403].includes(e.code))return end();
  if(e.code===400||e.code===429){say('Check the email address and the number of open assignments.');return}
+ if(e.code===412){say('Open the matching PDF in this session first.');refresh();return}
  if(e.code===409){
   say('Check the current revision or withdraw the existing test. If your session is ending, sign in again.');
   refresh();return;
@@ -40,6 +41,13 @@ function button(label,click){
 }
 function text(tag,str){const n=document.createElement(tag);n.textContent=str;return n}
 function pdf(k,r){return prefix+'sheet/'+k+'/'+r+'.pdf'}
+function updateEntry(){
+ const receipt=$('action').selectedIndex===0,done=field&&data.received;
+ const required=receipt&&!data.sheets[key].opened;
+ $('record').disabled=receipt&&(required||done);
+ $('receiptHelp').textContent=receipt?(done?'Receipt recorded. Select another action if needed.':required?'Open the current PDF above, then return here to confirm receipt.':'Confirm only if you received this revision. Receipt does not authorise work.'):'';
+}
+$('action').onchange=updateEntry;
 function select(k,p){
  key=k;pin=p;
  const sheet=data.sheets[k];
@@ -62,18 +70,20 @@ function select(k,p){
  if(field){
   $('revtitle').textContent='Rev '+sheet.rev+(data.received?' · Receipt recorded':' · Awaiting receipt');
   $('revnote').textContent=(before?'Four locations for review. ':sheet.change+' ')+'Receipt does not authorise work.';
-  $('action').options[0].disabled=data.received;
-  if(data.received&&!$('action').selectedIndex)$('action').selectedIndex=1;
+  $('action').options[0].disabled=false;
  }else{
   $('revtitle').textContent=before?'Proposed change · Rev '+(sheet.rev+1):'Current issue · Rev '+sheet.rev;
   $('revnote').textContent=sheet.change+(before?' Open the proposed PDF before issuing.':' Earlier receipts stay with the previous revision.');
   $('other').href=pdf(k,before?sheet.rev+1:sheet.first);
   $('other').textContent=before?'Proposed PDF ↗':'Previous PDF ↗';
   $('issue').hidden=!before;
+  $('issue').disabled=!sheet.proposalOpened;
+  if(before&&sheet.proposalOpened)$('revnote').textContent=sheet.change+' Check the proposed drawing before you issue it.';
   $('scope').textContent='Open only Sheet '+k+' in a new tab for up to 30 minutes. A new preview replaces this browser’s previous one. No invitations are sent.';
   if($('grant'))$('grantNote').textContent='Only Sheet '+k+' Rev '+sheet.rev+' for up to 30 minutes. Use your own Gmail or Google Workspace address. No email is sent.';
   $('launch').elements.sheet.value=k;$('launch').elements.revision.value=sheet.rev;
  }
+ updateEntry();
 }
 function render(next){
  const previous=data;
@@ -171,6 +181,7 @@ if(!field){
 $('refresh').onclick=()=>{say('');refresh()};
 $('out').onclick=()=>perform(async()=>{await api('signout',{});if(field)end();else location.replace('/')});
 window.addEventListener('pageshow',refresh);
+window.addEventListener('focus',()=>{if(!busy)refresh()});
 window.addEventListener('pagehide',()=>{$('content').hidden=true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 let activeUntil=Date.now()+10*60000;

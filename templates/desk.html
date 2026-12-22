@@ -32,7 +32,7 @@
 </div></section>
 <aside>
 <small>Selected location</small><h2 id="selection"></h2>
-<form id="entry"><label>Sample action<select id="action"></select></label><button class="primary" id="record">Record sample</button></form>
+<form id="entry"><label>Sample action<select id="action"></select></label><p id="receiptHelp" aria-live="polite"></p><button class="primary" id="record" aria-describedby="receiptHelp" disabled>Record sample</button></form>
 {% if not field %}
 <section id="access"><div class="spread"><h3>Builder access</h3><span class="badge" id="count"></span></div>
 <p id="scope"></p>

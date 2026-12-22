@@ -26,3 +26,6 @@ h3{font-size:16px;margin:0}.sheet p,#revision p,#access p{font-size:13px;line-he
 .test-link,#status button{font-size:14px;margin-top:10px}
 #sessions>div{flex-wrap:nowrap}#sessions>div>div{min-width:0}
 [hidden]{display:none!important}
+
+#receiptHelp{font-size:13px;margin:8px 0 0}#receiptHelp:empty{display:none}
+button:disabled,button:disabled:hover{border-color:#dce1dc;background:#e7ece7;color:#505f56;cursor:default}
