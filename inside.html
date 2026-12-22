@@ -35,22 +35,38 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}#status{color:var(--rust);
 #diff{max-height:200px;overflow:auto}#diff>div{display:flex;gap:5px;margin-bottom:4px}#diff button{font-size:12px;padding:6px}#diff button:first-child{flex:1;white-space:normal;overflow-wrap:anywhere;text-align:left}#diff button+button{color:var(--rust)}#review summary{padding:6px 0}
 .explore{margin:0 0 16px}.explore select{font-weight:650}#features{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 14px}#features button{padding:7px 10px;font-size:13px}#spaceInfo{border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:14px}#spaceInfo p{margin:6px 0 10px}#spaceInfo .row button{padding-inline:5px}#plumbing summary{color:var(--rust)}#plumbing p{font-size:13px}
 #edition[hidden]{display:none}#edition{margin-bottom:8px}
-</style><script defer src="inside-565c881495.js"></script></head>
+#water-pins{position:absolute;inset:0;pointer-events:none}
+#water-pins button{position:absolute;translate:-50% -50%;pointer-events:auto;border:2px solid white;background:#146374;color:white;border-radius:50%;height:27px;width:27px;box-shadow:0 1px 5px #0d383f66;padding:0;font:600 12px system-ui}
+#water-pins button[aria-pressed=true]{background:#93452b;outline:3px solid #fac580;z-index:2}
+#water-point,#fit-tone{width:100%;margin-top:5px}.water-card{padding:14px 12px;background:var(--soft);border-radius:12px;margin-top:12px}
+#fit-study label{color:var(--muted);font-size:13px}#fit-study .fine{margin:8px 0}
+#fit-study button{padding-inline:4px}
+@media(max-width:850px){nav>*{padding-inline:4px;font-size:12px}}
+@media(max-width:365px){nav>*{padding-inline:2px;font-size:11px}}
+#water-pins i{position:absolute;height:2px;transform-origin:0 50%;background:#146374;box-shadow:0 0 1px white}#water-pins button{z-index:1}#flip[hidden]{display:none}
+</style><script defer src="inside-2a78d33d42.js"></script></head>
 <body><header><a href="./" class="brand"><svg viewBox="0 0 47 43" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 39V10L28 3v36M3 23h25M13 39V14l30-8v33M13 27h30"/></svg><span>Hammond House<small>Design · Construction · Living</small></span></a>
-<nav><a href="./">Exterior</a><button id="inside">See inside</button><button id="electrical">Electrical</button></nav>
+<nav><a href="./">Exterior</a><button id="inside">See inside</button><button id="electrical">Electrical</button><button id="wet">Plumbing</button></nav>
 <div class="links"><button id="theme">Dark</button><a href="full.html">Full model ↗</a></div></header>
 <main><section id="scene" aria-label="Interior model">
-<div id="view"></div><div id="markers"></div><span id="loading">Opening rooms…</span>
+<div id="view"></div><div id="markers"></div><div id="water-pins" hidden></div><span id="loading">Opening rooms…</span>
 <div class="switch"><button id="orbit">3D view</button><button id="plan">Floor plan</button></div>
 <div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" aria-label="Reset view">↺</button></div>
 <button id="placing" hidden></button><div id="hint"></div>
 </section>
 <aside><small id="edition" hidden>20 August 2024 · Proposed</small>
 <div class="row explore"><select id="space" aria-label="Explore a room"></select><button id="next" aria-label="Next room">Next →</button></div>
+<section id="water-guide" hidden><small>Visual guide · Unverified</small><h1>Plumbing</h1><p class="notice">Fixture locations only. Services, routes and isolations need site verification.</p>
+<select id="water-point" aria-label="Find a fixture"></select>
+<div class="water-card"><strong id="water-title"></strong><p id="water-hint"></p>
+<div class="row"><button id="water-room">See room</button><button id="water-all">All fixtures</button></div></div>
+<p class="fine">The fixture numbers are local reference labels. Confirm connections with the hydraulic drawings and record work before it is covered.</p></section>
 <div id="spaceInfo" hidden>
 <small id="spaceName"></small><p id="guide"></p>
 <div id="features"></div>
 <div class="row"><button id="isolate" aria-pressed="false">Isolate room</button><button id="linked"></button></div>
+<div id="fit-study"><div class="row"><button id="fit-view">Inspect fit-out</button><button id="flip">Other side</button></div>
+<label>Finish study<select id="fit-tone"></select></label><p class="fine">Finishes, handles and island tiles are visual options. Select Original model to remove them.</p></div>
 <details id="plumbing"><summary>Plumbing checks</summary><p id="water"></p><p class="fine">No installed routes or isolation locations have been verified.</p></details>
 </div>
 <section id="rooms"><small>Interior study</small><h1>Inside the house</h1>
