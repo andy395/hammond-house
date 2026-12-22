@@ -33,7 +33,9 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}#status{color:var(--rust);
 #edit,#files button,#fields label>*{display:block;width:100%;margin:5px 0}#files button{text-align:left}#fields label{font-size:12px;font-weight:600}#fields input,#fields select,#fields textarea{font-size:16px;cursor:auto}#editor .row button{font-size:13px;padding:9px 4px}#save{flex:1.25}#summary,#message{font-size:13px;margin:8px 0}#message,#remove{color:var(--rust)}#summary{font-weight:600}button:disabled{cursor:default;opacity:.5}#scene.placing canvas{cursor:crosshair}#scene.placing #markers button{pointer-events:none}#placing{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);max-width:96%;white-space:normal;background:var(--accent);color:var(--contrast);font-size:13px}#scene.placing #hint{display:none}
 @media(max-width:540px) and (min-height:521px){#placing{bottom:50px}}
 #diff{max-height:200px;overflow:auto}#diff>div{display:flex;gap:5px;margin-bottom:4px}#diff button{font-size:12px;padding:6px}#diff button:first-child{flex:1;white-space:normal;overflow-wrap:anywhere;text-align:left}#diff button+button{color:var(--rust)}#review summary{padding:6px 0}
-</style><script defer src="inside-ef37e9af28.js"></script></head>
+.explore{margin:0 0 16px}.explore select{font-weight:650}#features{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 14px}#features button{padding:7px 10px;font-size:13px}#spaceInfo{border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:14px}#spaceInfo p{margin:6px 0 10px}#spaceInfo .row button{padding-inline:5px}#plumbing summary{color:var(--rust)}#plumbing p{font-size:13px}
+#edition[hidden]{display:none}#edition{margin-bottom:8px}
+</style><script defer src="inside-565c881495.js"></script></head>
 <body><header><a href="./" class="brand"><svg viewBox="0 0 47 43" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 39V10L28 3v36M3 23h25M13 39V14l30-8v33M13 27h30"/></svg><span>Hammond House<small>Design · Construction · Living</small></span></a>
 <nav><a href="./">Exterior</a><button id="inside">See inside</button><button id="electrical">Electrical</button></nav>
 <div class="links"><button id="theme">Dark</button><a href="full.html">Full model ↗</a></div></header>
@@ -43,14 +45,21 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}#status{color:var(--rust);
 <div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" aria-label="Reset view">↺</button></div>
 <button id="placing" hidden></button><div id="hint"></div>
 </section>
-<aside>
+<aside><small id="edition" hidden>20 August 2024 · Proposed</small>
+<div class="row explore"><select id="space" aria-label="Explore a room"></select><button id="next" aria-label="Next room">Next →</button></div>
+<div id="spaceInfo" hidden>
+<small id="spaceName"></small><p id="guide"></p>
+<div id="features"></div>
+<div class="row"><button id="isolate" aria-pressed="false">Isolate room</button><button id="linked"></button></div>
+<details id="plumbing"><summary>Plumbing checks</summary><p id="water"></p><p class="fine">No installed routes or isolation locations have been verified.</p></details>
+</div>
 <section id="rooms"><small>Interior study</small><h1>Inside the house</h1>
-<p>Explore the rooms with the roof removed. Select a view to get closer.</p>
+<p>Choose a room above for fitting views, cutaways and electrical points.</p>
 <div id="zones"><button data-room="0">Whole house</button><button data-room="1">Bedrooms</button><button data-room="2">Central rooms</button><button data-room="3">Living &amp; kitchen</button></div>
-<h2>Visible layers</h2><div id="layers"><label><input type="checkbox" checked value="2">Furniture &amp; fittings</label><label><input type="checkbox" checked value="1">Interior walls</label><label><input type="checkbox" checked value="3">Windows &amp; doors</label><label><input type="checkbox" checked value="4">Deck &amp; pool</label><label><input type="checkbox" value="5">Exterior walls</label></div>
+</section><section id="layerBox"><h2>Visible layers</h2><div id="layers"><label><input type="checkbox" checked value="2">Furniture &amp; fittings</label><label><input type="checkbox" checked value="1">Interior walls</label><label><input type="checkbox" checked value="3">Windows &amp; doors</label><label><input type="checkbox" checked value="4">Deck &amp; pool</label><label><input type="checkbox" value="5">Exterior walls</label></div>
 <p class="fine">Indicative model only. Check issued drawings for dimensions and specifications.</p></section>
-<section id="electric" hidden><small id="edition">20 August 2024 · Proposed</small><h1>Electrical plan</h1>
-<p class="notice">Approximate locations. Check the current drawings and verify on site before work.</p>
+<section id="electric" hidden><h1>Electrical plan</h1>
+<p class="notice">Approximate locations. Room filters include nearby points and may overlap. Check the current drawings and verify on site before work.</p>
 <div class="row"><select id="filter" aria-label="Electrical category"></select><button id="all">All</button></div>
 <div class="row"><select id="point" aria-label="Find a point"></select><button id="focus">Focus</button></div>
 <div id="detail"></div>
