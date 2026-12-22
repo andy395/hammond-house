@@ -1,0 +1,58 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Hammond House · Inside</title><link rel="icon" href="data:,"><style>:root{font:14px/1.5 system-ui,sans-serif;--ink:#28362f;--rust:#954327;--muted:#5c665d;--paper:#fbfaf6;--rule:#d6dad1;--tint:#f3e8dd;--soft:#eeefe9;--light:#fffefb;--accent:#2b3930;--contrast:#fff;--back:radial-gradient(ellipse at center,#fdfbf6,#e2e3db)}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);height:100dvh;display:grid;grid-template-rows:auto 1fr}body.night{color-scheme:dark;--ink:#f5f2ea;--paper:#222d29;--muted:#c6cdc3;--rule:#50605a;--rust:#ffb993;--tint:#473933;--light:#293630;--soft:#303d37;--accent:#efe8dd;--contrast:#222d29;--back:radial-gradient(ellipse at center,#525d57,#1d2521)}
+header,nav,.links,.brand,.switch,.zoom,.row,#layers label{display:flex;align-items:center;gap:6px}
+header{justify-content:space-between;padding:15px 2.5%;border-bottom:1px solid var(--rule)}
+a,button,input,select,textarea{font:inherit;font-weight:500;background:var(--light);color:inherit;text-decoration:none;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;cursor:pointer;min-width:0}
+button,a{white-space:nowrap}button:hover,a:hover{background:var(--soft)}button[aria-pressed=true],.primary{background:var(--accent);color:var(--contrast)}.brand{font:28px Georgia,serif;letter-spacing:-1px;background:transparent;padding:0;gap:12px}.brand svg{width:37px;color:var(--rust)}
+small{display:block;color:var(--rust);font:650 10px/1.6 system-ui,sans-serif;letter-spacing:1.3px;text-transform:uppercase}
+nav,.zoom,.switch{background:var(--light);border:1px solid var(--rule);border-radius:12px;padding:4px;gap:3px}
+nav>*,.switch button,.zoom button,.links>*,.brand{border:0}
+.links>*{background:var(--tint);color:var(--rust)}
+main{display:grid;min-height:0;grid-template-columns:minmax(0,1fr) clamp(310px,25%,395px)}
+#scene{min-height:0;min-width:0;position:relative;overflow:hidden;background:var(--back)}
+#view,#markers{position:absolute;inset:0}
+#view canvas{display:block;touch-action:none;cursor:grab}#view canvas:active{cursor:grabbing}
+#markers{pointer-events:none}#markers button{pointer-events:auto;position:absolute;translate:-50% -50%;border:1.5px solid white;box-shadow:0 1px 3px #18191455;background:var(--point);color:white;width:var(--size,21px);height:var(--size,21px);font:bold calc(var(--size,21px)*.48) system-ui;padding:0;border-radius:50%}
+#markers button:hover,#markers button[aria-pressed=true]{z-index:2;outline:2px solid #271c13;box-shadow:0 0 0 5px #ffe09b;scale:1.18}
+#loading,.switch,#hint{position:absolute;left:50%;transform:translateX(-50%)}#loading{top:45%;text-align:center}.switch{top:14px}.zoom{position:absolute;top:50%;transform:translateY(-50%);right:12px;flex-direction:column}.zoom button{font-size:20px;width:39px;padding:6px}
+#hint{bottom:10px;text-align:center;color:var(--muted);font-size:12px;pointer-events:none;background:var(--paper);padding:6px 10px;border-radius:8px;white-space:nowrap;max-width:98%;overflow:hidden;text-overflow:ellipsis}
+aside{padding:24px clamp(16px,2vw,32px);border-left:1px solid var(--rule);overflow:auto;overscroll-behavior:contain}
+h1{font:normal 30px/1.2 Georgia,serif;letter-spacing:-.7px;margin:6px 0 8px}h2{font-size:15px;margin:22px 0 8px}p{color:var(--muted);margin:8px 0 16px}.fine{font-size:12px;margin:18px 0}.notice{font-size:13px;color:var(--rust);background:var(--tint);padding:10px;border-radius:8px}
+#zones{display:grid;gap:6px}#zones button{text-align:left}#layers label{min-height:41px;cursor:pointer;border-bottom:1px solid var(--rule)}input[type=checkbox]{width:17px;height:17px;accent-color:var(--rust)}
+.row{margin:8px 0}.row>*{flex:1}.row select{flex:1 1 100%;text-overflow:ellipsis}.row select+button{flex:none}
+#detail{margin:14px 0;padding:12px;background:var(--soft);border-radius:9px;overflow-wrap:anywhere}#detail p{margin:4px 0;font-size:13px;white-space:pre-wrap}
+#legend button{width:100%;display:flex;align-items:center;gap:10px;background:none;text-align:left;padding:7px 0;border:0;border-bottom:1px solid var(--rule);white-space:normal}#legend b{border-radius:50%;color:white;line-height:25px;font-size:11px;width:25px;text-align:center}
+summary{cursor:pointer;padding:12px 0;font-weight:600}#status{color:var(--rust);font-size:13px}
+@media(max-width:980px){.brand{font-size:22px;gap:6px}.brand svg{width:26px}.brand small{font-size:8px;letter-spacing:.8px}header{padding:10px 2%}nav>*,.links>*{padding:9px;font-size:13px}}
+@media(max-width:790px) and (min-height:521px){header{flex-wrap:wrap}nav{order:3;width:100%;padding:2px}nav>*{flex:1;text-align:center}.brand{font-size:20px}.brand small{display:none}main{grid-template-columns:1fr;grid-template-rows:51% minmax(0,1fr)}aside{border:0;border-top:1px solid var(--rule);padding:14px 16px}.switch{top:6px}.switch button{padding:7px 10px;font-size:12px}.zoom{right:4px;padding:2px}.zoom button{font-size:17px;width:31px}#hint{font-size:10px;bottom:4px}h1{font-size:23px}#zones{grid-template-columns:repeat(2,1fr)}#zones button{font-size:13px;padding:9px}.notice{font-size:12px;margin:5px 0;padding:7px}.links>*{font-size:12px;padding:7px}p{font-size:13px}#detail{margin:7px 0}#markers button{border-width:1px}}
+@media(max-width:365px){.brand svg{display:none}.brand{font-size:18px}.links>*{padding:6px}nav>*{padding:7px 5px}.row>*{padding-inline:6px}}
+@media(max-height:520px){.brand{display:none}header{padding:4px 10px}main{grid-template-columns:1fr 260px}aside{padding:10px 12px}h1{font-size:22px}.switch{top:4px}.switch button{padding:5px 8px;font-size:12px}.zoom{right:3px}.zoom button{width:29px;padding:4px}#hint{display:none}}
+@media(max-width:540px) and (min-height:521px){.zoom{top:auto;bottom:4px;right:6px;flex-direction:row;transform:none}.zoom button{width:36px}#hint{left:6px;transform:none;max-width:calc(100% - 133px);white-space:normal;text-align:left;bottom:5px}}
+</style><script defer src="inside-8b9680a5d9.js"></script></head>
+<body><header><a href="./" class="brand"><svg viewBox="0 0 47 43" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 39V10L28 3v36M3 23h25M13 39V14l30-8v33M13 27h30"/></svg><span>Hammond House<small>Design · Construction · Living</small></span></a>
+<nav><a href="./">Exterior</a><button id="inside">See inside</button><button id="electrical">Electrical</button></nav>
+<div class="links"><button id="theme">Dark</button><a href="full.html">Full model ↗</a></div></header>
+<main><section id="scene" aria-label="Interior model">
+<div id="view"></div><div id="markers"></div><span id="loading">Opening rooms…</span>
+<div class="switch"><button id="orbit">3D view</button><button id="plan">Floor plan</button></div>
+<div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" aria-label="Reset view">↺</button></div>
+<div id="hint"></div>
+</section>
+<aside>
+<section id="rooms"><small>Interior study</small><h1>Inside the house</h1>
+<p>Explore the rooms with the roof removed. Select a view to get closer.</p>
+<div id="zones"><button data-room="0">Whole house</button><button data-room="1">Bedrooms</button><button data-room="2">Central rooms</button><button data-room="3">Living &amp; kitchen</button></div>
+<h2>Visible layers</h2><div id="layers"><label><input type="checkbox" checked value="2">Furniture &amp; fittings</label><label><input type="checkbox" checked value="1">Interior walls</label><label><input type="checkbox" checked value="3">Windows &amp; doors</label><label><input type="checkbox" checked value="4">Deck &amp; pool</label><label><input type="checkbox" value="5">Exterior walls</label></div>
+<p class="fine">Indicative model only. Check issued drawings for dimensions and specifications.</p></section>
+<section id="electric" hidden><small>20 August 2024 · Proposed</small><h1>Electrical plan</h1>
+<p class="notice">Approximate locations. Check the current drawings and verify on site before work.</p>
+<div class="row"><select id="filter" aria-label="Electrical category"></select><button id="all">All</button></div>
+<div class="row"><select id="point" aria-label="Find a point"></select><button id="focus">Focus</button></div>
+<div id="detail"></div>
+<div id="tools"></div>
+<details><summary>Symbol key &amp; filters</summary><div id="legend"></div></details>
+<p class="fine">The 2024 layout predates this model. Symbols are shown at plan level. Mounting heights, cable routes and circuits are unverified.</p>
+</section><p id="status" role="status"></p>
+</aside></main></body></html>

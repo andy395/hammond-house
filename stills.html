@@ -113,6 +113,11 @@ body.night{color-scheme:dark;color:#f2efe9;--paper:#25302d;--rule:#536059;--rust
 @media(min-width:1261px) and (max-width:1420px){.frames nav button{padding-inline:9px}}
 @media(max-width:630px){.frames nav button{flex:1 1 30%;padding:6px 2px}.frames header{gap:4px}}
 @media(max-height:520px){.stills.frames nav{width:auto;flex-wrap:nowrap}.stills.frames nav button{flex:auto;padding:4px}#gallery-mode button{padding:4px}#gallery-mode{top:3px}.stills #still{top:36px}}
+#model-mode .room-link{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--rust);font-weight:600;white-space:nowrap;padding:8px 12px;border-radius:7px}
+#model-mode .room-link:hover{background:#93452b19}
+@media(max-width:1210px){#info{display:none}}
+@media(max-width:675px) and (min-height:521px){#model-mode{display:grid;grid-template-columns:repeat(3,1fr);width:min(96%,380px);gap:1px}#model-mode .room-link,#model-mode button{font-size:12px;padding:7px 3px}}
+@media(max-height:520px){#model-mode .room-link{font-size:11px;padding:5px 6px}}
 </style></head>
 <body class="stills"><header><div class="brand"><svg viewBox="0 0 47 43" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 39V10L28 3v36M3 23h25M13 39V14l30-8v33M13 27h30"/></svg><div><h1>Hammond House</h1><div class="eyebrow">Still views</div></div></div>
 <nav aria-label="View"><button>Overview</button><button>Entry</button><button>Pool side</button><button>End</button></nav>
