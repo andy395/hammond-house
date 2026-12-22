@@ -30,7 +30,10 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}#status{color:var(--rust);
 @media(max-width:365px){.brand svg{display:none}.brand{font-size:18px}.links>*{padding:6px}nav>*{padding:7px 5px}.row>*{padding-inline:6px}}
 @media(max-height:520px){.brand{display:none}header{padding:4px 10px}main{grid-template-columns:1fr 260px}aside{padding:10px 12px}h1{font-size:22px}.switch{top:4px}.switch button{padding:5px 8px;font-size:12px}.zoom{right:3px}.zoom button{width:29px;padding:4px}#hint{display:none}}
 @media(max-width:540px) and (min-height:521px){.zoom{top:auto;bottom:4px;right:6px;flex-direction:row;transform:none}.zoom button{width:36px}#hint{left:6px;transform:none;max-width:calc(100% - 133px);white-space:normal;text-align:left;bottom:5px}}
-</style><script defer src="inside-8b9680a5d9.js"></script></head>
+#edit,#files button,#fields label>*{display:block;width:100%;margin:5px 0}#files button{text-align:left}#fields label{font-size:12px;font-weight:600}#fields input,#fields select,#fields textarea{font-size:16px;cursor:auto}#editor .row button{font-size:13px;padding:9px 4px}#save{flex:1.25}#summary,#message{font-size:13px;margin:8px 0}#message,#remove{color:var(--rust)}#summary{font-weight:600}button:disabled{cursor:default;opacity:.5}#scene.placing canvas{cursor:crosshair}#scene.placing #markers button{pointer-events:none}#placing{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);max-width:96%;white-space:normal;background:var(--accent);color:var(--contrast);font-size:13px}#scene.placing #hint{display:none}
+@media(max-width:540px) and (min-height:521px){#placing{bottom:50px}}
+#diff{max-height:200px;overflow:auto}#diff>div{display:flex;gap:5px;margin-bottom:4px}#diff button{font-size:12px;padding:6px}#diff button:first-child{flex:1;white-space:normal;overflow-wrap:anywhere;text-align:left}#diff button+button{color:var(--rust)}#review summary{padding:6px 0}
+</style><script defer src="inside-ef37e9af28.js"></script></head>
 <body><header><a href="./" class="brand"><svg viewBox="0 0 47 43" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 39V10L28 3v36M3 23h25M13 39V14l30-8v33M13 27h30"/></svg><span>Hammond House<small>Design · Construction · Living</small></span></a>
 <nav><a href="./">Exterior</a><button id="inside">See inside</button><button id="electrical">Electrical</button></nav>
 <div class="links"><button id="theme">Dark</button><a href="full.html">Full model ↗</a></div></header>
@@ -38,7 +41,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}#status{color:var(--rust);
 <div id="view"></div><div id="markers"></div><span id="loading">Opening rooms…</span>
 <div class="switch"><button id="orbit">3D view</button><button id="plan">Floor plan</button></div>
 <div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" aria-label="Reset view">↺</button></div>
-<div id="hint"></div>
+<button id="placing" hidden></button><div id="hint"></div>
 </section>
 <aside>
 <section id="rooms"><small>Interior study</small><h1>Inside the house</h1>
@@ -46,12 +49,36 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}#status{color:var(--rust);
 <div id="zones"><button data-room="0">Whole house</button><button data-room="1">Bedrooms</button><button data-room="2">Central rooms</button><button data-room="3">Living &amp; kitchen</button></div>
 <h2>Visible layers</h2><div id="layers"><label><input type="checkbox" checked value="2">Furniture &amp; fittings</label><label><input type="checkbox" checked value="1">Interior walls</label><label><input type="checkbox" checked value="3">Windows &amp; doors</label><label><input type="checkbox" checked value="4">Deck &amp; pool</label><label><input type="checkbox" value="5">Exterior walls</label></div>
 <p class="fine">Indicative model only. Check issued drawings for dimensions and specifications.</p></section>
-<section id="electric" hidden><small>20 August 2024 · Proposed</small><h1>Electrical plan</h1>
+<section id="electric" hidden><small id="edition">20 August 2024 · Proposed</small><h1>Electrical plan</h1>
 <p class="notice">Approximate locations. Check the current drawings and verify on site before work.</p>
 <div class="row"><select id="filter" aria-label="Electrical category"></select><button id="all">All</button></div>
 <div class="row"><select id="point" aria-label="Find a point"></select><button id="focus">Focus</button></div>
 <div id="detail"></div>
-<div id="tools"></div>
+<div id="tools">
+<button id="edit" class="primary">Edit electrical</button>
+<div id="editor" hidden>
+<p id="summary"></p>
+<details id="review" hidden><summary>Review changes</summary><div id="diff"></div></details>
+<div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="add">+ Add</button></div>
+<div id="selection" hidden>
+<div class="row"><button id="change">Edit details</button><button id="move">Move</button><button id="remove">Delete</button></div>
+</div>
+<div id="fields" hidden>
+<label>Type<select id="category"></select></label>
+<label>Label<input id="title" maxlength="200" autocomplete="off"></label>
+<label>Notes<textarea id="notes" rows="2" maxlength="4000" autocomplete="off"></textarea></label>
+<div class="row"><button id="apply" class="primary">Apply</button><button id="cancel">Cancel</button></div>
+</div>
+<p id="message" role="status"></p>
+<div class="row"><button id="save">Save in browser</button><button id="download">Download</button></div>
+<details id="files"><summary>Load or reset draft</summary>
+<button id="restore">Load saved draft</button>
+<button id="legacy">Copy from original editor</button>
+<button id="import">Open plan file (.json)</button><input type="file" id="upload" accept=".json,application/json" hidden>
+<button id="base">Reset to 2024 proposal</button>
+</details>
+<p class="fine">Save only on a trusted device. Anyone using this browser profile can load saved notes. Download a copy for backup or to compare in Services. Changes stay on this device.</p>
+</div></div>
 <details><summary>Symbol key &amp; filters</summary><div id="legend"></div></details>
 <p class="fine">The 2024 layout predates this model. Symbols are shown at plan level. Mounting heights, cable routes and circuits are unverified.</p>
 </section><p id="status" role="status"></p>
