@@ -105,30 +105,62 @@ body.night{color-scheme:dark;color:#f2efe9;--paper:#25302d;--rule:#536059;--rust
 }
 @media(max-width:370px){#model-mode button{font-size:12px;padding-inline:5px}#studio p{font-size:10px}}
 @media(max-height:520px){.comparing #studio{display:flex;width:100%;gap:10px;justify-content:center}.comparing footer{padding:2px}#studio select{width:110px;font-size:11px}#studio .middle{flex:1;min-width:110px}#studio button,#theme{padding:6px;font-size:11px}}
+#gallery-mode{position:absolute;display:flex;top:10px;left:50%;transform:translateX(-50%);gap:4px;background:#fffefaef;border:1px solid var(--rule);border-radius:10px;padding:3px}
+#gallery-mode button{padding:8px 13px}
+.stills #still{top:50px}
+.stills.frames nav{flex-wrap:wrap}
+.frames #ground{display:none}
+@media(min-width:1261px) and (max-width:1420px){.frames nav button{padding-inline:9px}}
+@media(max-width:630px){.frames nav button{flex:1 1 30%;padding:6px 2px}.frames header{gap:4px}}
+@media(max-height:520px){.stills.frames nav{width:auto;flex-wrap:nowrap}.stills.frames nav button{flex:auto;padding:4px}#gallery-mode button{padding:4px}#gallery-mode{top:3px}.stills #still{top:36px}}
 </style></head>
 <body class="stills"><header><div class="brand"><svg viewBox="0 0 47 43" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 39V10L28 3v36M3 23h25M13 39V14l30-8v33M13 27h30"/></svg><div><h1>Hammond House</h1><div class="eyebrow">Still views</div></div></div>
 <nav aria-label="View"><button>Overview</button><button>Entry</button><button>Pool side</button><button>End</button></nav>
-
-<div class="go"><a href="./">Interactive 3D</a><a href="full.html">Full model ↗</a></div></header>
-<main><div id="ground"></div><div id="still"><img id="photo" alt="Overview of Hammond House" src="house-0.webp"></div></main>
+<div class="go"><a id="back3d" href="./">Interactive 3D</a><a href="full.html">Full model ↗</a></div></header>
+<main><div id="ground"></div><div id="still"><img id="photo" alt="Hammond House"></div>
+<div id="gallery-mode"><button id="outside">Exterior</button><button id="frame">Construction</button></div>
+</main>
 <footer><div class="zoom"><button aria-label="Zoom out">−</button><button id="size">Fit</button><button aria-label="Zoom in">+</button></div>
-<p>Still views · No 3D graphics required</p><a id="original" href="house-0.webp" target="_blank" rel="noopener">Full size ↗</a></footer>
+<p id="still-caption" role="status"></p><a id="original" target="_blank" rel="noopener">Full size ↗</a></footer>
 <script>
-const img=document.getElementById('photo'),box=document.getElementById('still'),buttons=[...document.querySelectorAll('nav button')];
-let scale=1;
+const el=id=>document.getElementById(id),img=el('photo'),box=el('still'),nav=document.querySelector('nav');
+const sets=[['Overview','Entry','Pool side','End'],['Foundations','Stumps','Bearers','Joists','Walls','Roof']];
+let scale=1,mode,index=0;
 function zoom(factor){
  scale=Math.max(1,Math.min(factor,5));
  img.style.width=scale*94+'%';img.style.height=scale*91+'%';
  box.scrollTo((box.scrollWidth-box.clientWidth)/2,(box.scrollHeight-box.clientHeight)/2);
- document.getElementById('size').textContent=scale===1?'Fit':'Fit · '+Math.round(scale*100)+'%';
+ el('size').textContent=scale===1?'Fit':'Fit · '+Math.round(scale*100)+'%';
 }
 function select(n){
- buttons.forEach((el,i)=>el.setAttribute('aria-pressed',i===n?'true':'false'));
- img.alt='Hammond House · '+buttons[n].textContent;
- document.getElementById('original').href=img.src='house-'+n+'.webp';
- zoom(1);
+ index=n;
+ [...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+ img.alt='Hammond House · '+sets[mode][n];
+ el('original').href=img.src=(mode?'stage-':'house-')+n+'.webp';
+ el('still-caption').textContent=mode?(n+1)+' / 6 · '+sets[1][n]+' · Indicative only':'Still views · No 3D graphics required';
+ el('back3d').href=mode?'./#stage-'+n:'./';
+ history.replaceState(null,'',mode?'#stage-'+n:'#view-'+n);
 }
-buttons.forEach((el,i)=>el.onclick=()=>select(i));select(0);
+function show(i,n=0){
+ mode=i;nav.replaceChildren();
+ document.body.classList.toggle('frames',!!i);
+ el('outside').setAttribute('aria-pressed',!i);el('frame').setAttribute('aria-pressed',!!i);
+ sets[mode].forEach((title,k)=>{
+  const b=document.createElement('button');b.textContent=title;nav.append(b);
+  b.onclick=()=>{select(k);if(!mode)zoom(1)};
+ });
+ select(n);zoom(1);
+}
+function restore(){
+ const m=location.hash.match(/^#stage-([0-5])$/);
+ if(m||location.hash==='#construction')show(1,m?+m[1]:0);
+ else show(0,+(location.hash.match(/^#view-([0-3])$/)?.[1]||0));
+}
+el('outside').onclick=()=>show(0);el('frame').onclick=()=>show(1);
+document.addEventListener('keydown',e=>{
+ if(['ArrowLeft','ArrowRight'].includes(e.key)&&!e.altKey&&!e.metaKey){e.preventDefault();nav.children[(index+(e.key==='ArrowLeft'?-1:1)+sets[mode].length)%sets[mode].length].click()}
+});
+window.addEventListener('hashchange',restore);restore();
 document.querySelectorAll('.zoom button').forEach((el,i)=>el.onclick=()=>zoom(i===1?1:i===0?scale/1.45:scale*1.45));
 let drag;
 box.onpointerdown=e=>{if(e.pointerType==='mouse'){box.setPointerCapture(e.pointerId);drag=[e.clientX+box.scrollLeft,e.clientY+box.scrollTop]}};
