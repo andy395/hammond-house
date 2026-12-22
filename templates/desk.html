@@ -1,17 +1,47 @@
-<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/style.css"><script src="/static/desk.js" defer></script><title>Hammond House · Site desk</title></head>
-<body><header><div class="brand">Hammond House</div><nav><button id="preview">Builder preview</button><button id="out">Sign out</button></nav></header>
-<main class="work"><small id="role">Private trial</small><h1>Site desk</h1>
-<p class="notice">Sample drawings only. Activity resets when the trial service sleeps or restarts. For testing only.</p>
-<p role="status" id="status"></p>
-<div class="grid" hidden id="content"><section class="paper"><div id="tabs"></div>
+<!doctype html>
+<html lang="en-AU"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/static/style.css">
+<script src="/static/desk.js" defer></script>
+<title>Hammond House · {{ 'Builder preview' if field else 'Site desk' }}</title>
+</head>
+<body>
+<header><div class="brand">Hammond House</div>
+<nav>{% if not field %}<a href="https://andy395.github.io/hammond-house/" target="_blank" rel="noreferrer">Public model ↗</a>{% endif %}
+<button id="out">{{ 'End preview' if field else 'Sign out' }}</button></nav></header>
+<main class="work">
+<div class="intro"><div><small>{{ 'Assigned sample sheet' if field else 'Owner access' }} &nbsp; / &nbsp; Free trial</small>
+<h1>{{ 'Builder preview' if field else 'Site desk' }}</h1></div><button id="refresh">Refresh</button></div>
+<p class="notice">Fictional drawings only. Activity clears when the service sleeps or restarts.</p>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="content" hidden>
+<div class="grid">
+<section class="paper">
+<div class="spread"><div id="tabs" aria-label="Sample sheets"></div><a id="pdf" class="doc" target="_blank" rel="noopener">Open PDF ↗</a></div>
 <div class="sheet"><small id="sheetid"></small><h2 id="title"></h2>
 <div class="plan" aria-label="Select a sample location">
 <svg viewBox="0 0 400 240" aria-hidden="true" fill="none" stroke="currentColor">
 <g stroke-dasharray="4 6" opacity=".5"><path d="M0 48H400M0 192H400M80 0V240M320 0V240"/></g>
-<path stroke-width="5" d="M80 48H320V192H80Z"/><path d="M85 54H315V186H85Z"/>
-<g id="detail"><path stroke-width="3" d="M184 48V192M192 48V192M184 104H80M184 111H80M192 130H320M192 137H320"/></g>
-<g id="bracing"><path stroke-width="3" d="M80 48L320 192M80 192L320 48"/><circle cx="200" cy="120" r="21"/></g></svg>
-<button data-pin="A1">A1</button><button data-pin="A2">A2</button><button data-pin="B1">B1</button><button data-pin="B2">B2</button></div>
-<p>Select a location to record a sample action.</p></div></section>
-<aside><small>Selected location</small><h2 id="selection"></h2><form id="entry"><label>Sample action<select id="action"></select></label><button class="primary">Record sample</button></form><div class="history"><strong>Recent activity</strong><button id="refresh">Refresh</button></div><div id="log"></div></aside>
-</div></main></body></html>
+<path stroke-width="4" d="M80 48H320V192H80Z"/><path d="M85 53H315V187H85Z"/>
+<g id="detail" stroke-width="2"><path d="M184 48V192M190 48V192M184 105H80M184 111H80M190 131H320M190 137H320"/></g>
+<g id="bracing"><path stroke-width="2" d="M80 48L320 192M80 192L320 48"/><circle cx="200" cy="120" r="16"/></g></svg>
+<div id="pins"></div></div>
+<p>Choose a location to record a sample action.</p></div>
+<div id="revision"><strong id="revtitle"></strong><p id="revnote"></p>
+{% if not field %}<div class="revision-actions"><a id="other" target="_blank" rel="noopener"></a><button id="issue">Issue sample revision</button></div>{% endif %}
+</div></section>
+<aside>
+<small>Selected location</small><h2 id="selection"></h2>
+<form id="entry"><label>Sample action<select id="action"></select></label><button class="primary" id="record">Record sample</button></form>
+{% if not field %}
+<section id="access"><div class="spread"><h3>Builder access</h3><span class="badge" id="count"></span></div>
+<p id="scope"></p>
+<form id="launch" action="/preview" method="post" target="_blank" rel="noopener">
+<input type="hidden" name="sheet"><input type="hidden" name="revision">
+<button id="preview">Builder preview ↗</button></form>
+<div id="sessions"></div></section>
+{% endif %}
+<div class="history"><h3>Recent activity</h3><span id="total"></span></div><div id="log"></div></aside>
+</div></div>
+<noscript>This trial needs JavaScript to display the assigned drawings.</noscript>
+</main></body></html>
