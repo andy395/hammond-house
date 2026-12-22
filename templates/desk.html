@@ -1,0 +1,17 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/style.css"><script src="/static/desk.js" defer></script><title>Hammond House · Site desk</title></head>
+<body><header><div class="brand">Hammond House</div><nav><button id="preview">Builder preview</button><button id="out">Sign out</button></nav></header>
+<main class="work"><small id="role">Private trial</small><h1>Site desk</h1>
+<p class="notice">Sample drawings only. Activity resets when the trial service sleeps or restarts. For testing only.</p>
+<p role="status" id="status"></p>
+<div class="grid" hidden id="content"><section class="paper"><div id="tabs"></div>
+<div class="sheet"><small id="sheetid"></small><h2 id="title"></h2>
+<div class="plan" aria-label="Select a sample location">
+<svg viewBox="0 0 400 240" aria-hidden="true" fill="none" stroke="currentColor">
+<g stroke-dasharray="4 6" opacity=".5"><path d="M0 48H400M0 192H400M80 0V240M320 0V240"/></g>
+<path stroke-width="5" d="M80 48H320V192H80Z"/><path d="M85 54H315V186H85Z"/>
+<g id="detail"><path stroke-width="3" d="M184 48V192M192 48V192M184 104H80M184 111H80M192 130H320M192 137H320"/></g>
+<g id="bracing"><path stroke-width="3" d="M80 48L320 192M80 192L320 48"/><circle cx="200" cy="120" r="21"/></g></svg>
+<button data-pin="A1">A1</button><button data-pin="A2">A2</button><button data-pin="B1">B1</button><button data-pin="B2">B2</button></div>
+<p>Select a location to record a sample action.</p></div></section>
+<aside><small>Selected location</small><h2 id="selection"></h2><form id="entry"><label>Sample action<select id="action"></select></label><button class="primary">Record sample</button></form><div class="history"><strong>Recent activity</strong><button id="refresh">Refresh</button></div><div id="log"></div></aside>
+</div></main></body></html>

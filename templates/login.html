@@ -1,0 +1,20 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/style.css"><title>Hammond House · Private trial</title></head>
+<body class="login"><main><section class="cover">
+<div class="brand">Hammond House</div>
+<svg viewBox="0 0 560 330" role="img" aria-label="Architectural sketch of a house on piers" fill="none" stroke="currentColor" stroke-linejoin="round">
+<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0V6" opacity=".65"/></pattern></defs>
+<g stroke-width="1.3"><path d="M14 273L313 195 547 241M14 227L208 311 536 207M17 235L202 317M22 264L191 328M348 264L540 205" opacity=".4"/>
+<path fill="url(#hatch)" d="M47 139L204 191V273L47 211ZM204 191L507 114V189L204 273Z"/>
+<path fill="#253c35" d="M33 132L111 69 404 18 526 110 204 193Z"/><path d="M33 132L206 182 526 110M204 193L206 182 111 69M47 141L204 193 507 116M47 214L204 279 507 191"/>
+<path fill="#253c35" d="M228 199L338 169V231L228 262ZM357 166L477 134V193L357 226ZM62 155L185 196V254L62 208Z"/>
+<path d="M98 168V221M102 169V222M144 182V237M268 189V251M274 187V249M308 176V241M396 155V216M432 146V206M440 144V204"/>
+<path d="M47 214V239L52 241V216M202 277V307L207 305V277M310 249V276L315 274V247M420 216V242L425 241V215M501 193V219L507 217V191M137 252V276L142 278V253"/>
+<path d="M52 125L116 83 188 169Z" fill="url(#hatch)"/></g></svg>
+<small>Design · Construction · Living</small></section>
+<section class="panel"><small>Owner access &nbsp; / &nbsp; Free trial</small><h1>Site desk</h1>
+{% if client %}<p>Sign in with the Google account registered for this project.</p>
+<div id="sign" data-client="{{client}}" data-challenge="{{nonce}}"></div><p id="status" role="status">Loading Google sign-in…</p>
+<script defer src="/static/login.js"></script><script defer src="https://accounts.google.com/gsi/client"></script>
+{% else %}<p>Owner sign-in is being set up. The site desk is locked.</p>{% endif %}
+<footer>Sample drawings only. No construction records are stored here.<br><a href="https://andy395.github.io/hammond-house/" rel="noreferrer">Open the public model ↗</a></footer>
+</section></main></body></html>
