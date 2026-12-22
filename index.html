@@ -41,15 +41,61 @@ header{padding:16px 2.5%;gap:12px}
 @media(max-width:780px){header{gap:7px 10px;padding:10px 3%}.brand svg{width:25px}.brand{gap:6px}h1{font-size:20px}.go{justify-content:space-between}.go a,#original{font-size:13px;padding:8px}body:not(.stills) .go{width:100%;order:5}nav button{padding:9px 6px;font-size:13px}.stills footer p{order:4;width:100%}#size{padding-inline:6px}#loading span{font-size:11px}#loading a{font-size:12px}#loading img{width:93%;height:75%}.stills .go{flex-wrap:wrap}}
 @media(max-width:440px){.stills .go{width:100%;order:4}.stills .zoom{gap:3px}.stills footer{gap:5px}.stills .zoom button{min-width:35px}}
 @media(max-height:520px){header{padding:3px 6px;flex-wrap:nowrap;gap:5px}header .go,body:not(.stills) .go{width:auto;order:5;gap:3px}header .go a{font-size:11px;padding:6px 5px}header nav{width:auto}header nav button{font-size:11px;padding:6px}.brand{display:none}.stills footer p{display:none}.zoom button,#original{padding:5px}.stills footer{justify-content:space-around}}
+#model-mode,#build-controls{background:#fffefaef;border:1px solid var(--rule);border-radius:12px;padding:4px;box-shadow:0 2px 10px #161c190a}
+#model-mode{position:absolute;left:50%;transform:translateX(-50%);top:15px;display:flex;gap:3px;z-index:2}
+#model-mode button{font-size:14px;padding:10px 15px}
+#build-message{position:absolute;left:50%;transform:translateX(-50%);top:80px;color:var(--rust);font-size:14px}
+#build-controls{width:min(350px,95%);padding:11px 15px;flex:none;position:relative;z-index:2}
+#build-title{font-size:15px;font-weight:600}
+#build-step{width:100%;margin:6px 0}
+.build-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;font-size:13px}
+.build-row label{white-space:nowrap;display:flex;align-items:center;gap:5px}
+.build-row input[type=range]{min-width:0;flex:1}
+#build-controls input{accent-color:var(--rust)}
+#build-controls input[type=range]{min-height:22px;cursor:pointer}
+#build-controls input[type=checkbox]{height:17px;width:17px;margin:0}
+#build-controls select{max-width:43%;border:1px solid var(--rule);padding:6px 5px;border-radius:5px;background:var(--paper,#faf9f5);font-size:13px;color:inherit}
+#build-controls button{color:var(--rust);padding:6px 8px;background:#f4ece4;font-size:13px}
+#build-caption{display:none}
+.building .palette,.building #quality,.building .switch{display:none}
+.building #build-caption{display:block;text-align:center}
+.building footer{justify-content:center;gap:24px;padding:9px 3%}
+.building #build-controls{width:min(520px,96%)}
+.building #build-controls:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:5px 20px}
+.building #build-controls .build-row:nth-child(3){grid-row:2;grid-column:1/-1}
+.building #build-controls .build-row:nth-child(4){grid-column:1}
+.building #build-controls .build-row:nth-child(5){grid-column:2}
+.building #build-step{min-width:0;grid-row:1;grid-column:2}
+.building #build-caption{max-width:260px}
+@media(max-width:1040px){#info{display:none}.building footer{flex-direction:row;gap:10px}}
+@media(max-width:780px){#model-mode{top:9px}#model-mode button{font-size:13px;padding:8px 12px}.building footer{flex-direction:column;padding:6px;gap:4px}.building #build-controls{padding:6px 10px}.building #build-controls:not([hidden]){grid-template-columns:1fr 1fr;gap:2px 8px}.building #build-controls .build-row:nth-child(4),.building #build-controls .build-row:nth-child(5){grid-column:1/-1}#build-title{font-size:13px}#build-controls button{font-size:12px;padding:6px}.building #build-caption{font-size:11px;max-width:100%}.building .tools{top:50%;right:5px;bottom:auto;translate:none;transform:translateY(-50%);flex-direction:column}.building .tools button{width:30px;min-width:30px;height:32px}.building .tools{padding:1px}.building #build-pier{max-width:54%}}
+@media(max-height:520px){.building footer{padding:2px}.building #build-caption{display:none}.building #build-controls{padding:2px 8px}.building #build-controls:not([hidden]){display:flex;flex-wrap:wrap;gap:0 10px;width:96%;align-items:center;justify-content:space-between}.building .build-row{min-height:30px;gap:5px}.building #build-step{width:22%;margin:0}.building .build-row:nth-child(4){width:49%}.building .build-row:nth-child(5){width:42%}#model-mode{top:4px}#model-mode button{padding:6px;font-size:11px}}
+.building #build-controls{min-width:0}
+.building #build-controls:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#build-controls .build-row,#build-controls .build-row>*{min-width:0}
+#build-controls .build-row input[type=range]{width:0}
+#build-controls .build-row:nth-child(4){flex-wrap:nowrap}
+#build-controls #build-pier{width:43%}
+@media(min-width:781px){.building #build-controls{width:min(584px,62vw)}}
 </style></head>
 <body><header><div class="brand"><svg viewBox="0 0 47 43" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 39V10L28 3v36M3 23h25M13 39V14l30-8v33M13 27h30"/></svg><div><h1>Hammond House</h1><div class="eyebrow">Exterior study</div></div></div>
 <nav aria-label="View"><button>Overview</button><button>Entry</button><button>Pool side</button><button>End</button></nav>
 <div class="switch" aria-label="Rendering"><button aria-pressed="true">Basic</button><button aria-pressed="false">Detailed</button></div><div class="go"><a href="stills.html">Still views</a><a href="full.html" title="Original model with construction and electrical tools">Full model ↗</a></div></header>
-<main><div id="ground"></div><div id="viewport"></div><div id="info">Drag to rotate · Pinch or scroll to zoom</div><div id="loading"><img src="house-0.webp" alt="Hammond House from the pool side"><span>Opening 3D… <a href="stills.html">View without 3D</a></span></div>
+<main><div id="ground"></div><div id="viewport"></div><section id="model-mode" aria-label="Model view">
+<button data-mode="exterior" aria-pressed="true">Exterior</button><button data-mode="construction" aria-pressed="false">Construction</button><button data-mode="xray" aria-pressed="false">X-ray</button>
+</section><div id="build-message" role="status"></div>
+<div id="info">Drag to rotate · Pinch or scroll to zoom</div><div id="loading"><img src="house-0.webp" alt="Hammond House from the pool side"><span>Opening 3D… <a href="stills.html">View without 3D</a></span></div>
 <div class="tools"><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Reset view">↺</button></div></main>
-<footer><div class="palette" aria-label="Finish"><button style="--tone:#985333">Corten</button><button style="--tone:#3d4241">Charcoal</button><button style="--tone:linear-gradient(135deg,#3d4241 50%,#985333 50%)">Mixed</button><button style="--tone:#ede9df">Warm white</button></div>
+<footer><section id="build-controls" hidden data-src="structure-3f3e8baf12.js" aria-label="Structure controls">
+<div class="build-row"><strong id="build-title"></strong><button id="build-reset">Reset</button></div>
+<input type="range" min="0" max="5" value="5" id="build-step" aria-label="Build stage" step="1">
+<div class="build-row"><label><input type="checkbox" id="build-solo"> Isolate stage</label><button id="build-corner">Verandah pier</button></div>
+<div class="build-row"><select aria-label="Locate pier" id="build-pier"><option value="">All piers</option></select><label for="build-spread">Explode</label><input id="build-spread" type="range" min="0" max="100" value="0"></div>
+<div class="build-row"><label><input type="checkbox" id="build-section"> Section</label><input disabled id="build-cut" aria-label="Section position" type="range" min="-15.5" max=".6" step=".1" value="-7"></div>
+</section>
+<p id="build-caption"></p><div class="palette" aria-label="Finish"><button style="--tone:#985333">Corten</button><button style="--tone:#3d4241">Charcoal</button><button style="--tone:linear-gradient(135deg,#3d4241 50%,#985333 50%)">Mixed</button><button style="--tone:#ede9df">Warm white</button></div>
 <p id="quality">Indicative finishes · Visual guide only</p></footer>
-<script src="exterior-ed66f4a433.js" defer></script>
+<script src="exterior-a2e4d28c67.js" defer></script>
 <script>
 const loading=document.getElementById('loading');
 function unavailable(){
