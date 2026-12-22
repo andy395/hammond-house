@@ -1,0 +1,73 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23974429'/%3E%3Cpath d='M9 7V25M23 7V25M9 16H23' stroke='white' stroke-width='3'/%3E%3C/svg%3E"><title>Hammond House · Still views</title>
+<style>
+:root{font:14px/1.5 system-ui,sans-serif;color:#2d362f;background:#ecece6;--rust:#974429;--rule:#d8dad1}
+*{box-sizing:border-box}body,h1,p{margin:0}body{height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer,.tools,.palette,.switch,nav,.brand{display:flex;align-items:center}header,footer{justify-content:space-between}
+header{padding:20px 3.5%;border-bottom:1px solid var(--rule);background:#faf9f5;gap:14px}.brand{gap:14px}.brand svg{width:40px;color:var(--rust)}h1{font:normal 29px Georgia,serif;letter-spacing:-1px}.eyebrow{font-weight:650;text-transform:uppercase;letter-spacing:1.5px;font-size:10px;color:var(--rust)}
+button{font:inherit;font-weight:520;border:none;cursor:pointer;border-radius:7px;padding:11px 16px;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+button:hover{background:#dbded6}button[aria-pressed=true]{background:#2b3830;color:white}button:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+nav,.switch,.tools{padding:4px;gap:3px;border-radius:11px;border:1px solid var(--rule);background:#fffefaeb}
+main{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#fdfbf6 0,#e5e5de 88%)}
+#viewport{position:absolute;inset:0}canvas{touch-action:none;display:block;position:relative;cursor:grab}canvas:active{cursor:grabbing}
+#ground{position:absolute;left:50%;transform:translate(-50%,-50%);max-width:115%;background:radial-gradient(ellipse,#443b3044,transparent 70%);filter:blur(12px);pointer-events:none}
+.tools{position:absolute;top:50%;right:3%;transform:translateY(-50%);flex-direction:column}.tools button{font-size:22px;width:42px;height:42px}
+#info{position:absolute;top:22px;left:3.5%;font-size:12px;color:#545b53}#loading{position:absolute;inset:40% 5% auto;text-align:center}
+footer{background:#faf9f5;border-top:1px solid var(--rule);padding:18px 3.5%;gap:12px}
+.palette{gap:8px}.palette button{font-size:13px;padding:9px;border:1px solid transparent}.palette button:before{content:'';background:var(--tone);width:20px;height:20px;border-radius:50%;border:1px solid #0002}
+.palette button[aria-pressed=true]{color:#2d362f;background:#fff;border-color:#b2b6ac}
+footer p{color:#656b62;font-size:12px;text-align:right}
+@media(max-width:1040px){header{flex-wrap:wrap}nav{order:3;justify-content:center;width:100%;background:transparent;border:none;padding:0}nav button{flex:1}header,footer{padding:14px 2.5%}footer{flex-direction:column}footer p{text-align:center}}
+@media(max-width:650px){header{gap:10px}.brand{gap:6px}.brand svg{width:23px}h1{font-size:20px}.eyebrow{font-size:8px;letter-spacing:1px}button,nav button,.palette button{font-size:12px;padding:9px 7px}.tools{top:auto;bottom:10px;transform:none;right:50%;translate:50% 0;flex-direction:row}.palette{gap:3px;flex-wrap:wrap;justify-content:center}.palette button{gap:5px}.palette button:before{width:14px;height:14px}#info{font-size:11px;top:14px}footer{gap:5px}footer p{font-size:11px}.switch{padding:2px}}
+@media(max-height:520px){header,footer{padding:4px 1%}header{gap:2px;flex-wrap:nowrap}.brand svg,.eyebrow,footer p,#info{display:none}h1{font-size:18px}.switch{order:4}nav{width:auto}button,.palette button{font-size:11px;padding:6px}footer{flex-direction:row;justify-content:center}.tools{right:10px;top:50%;transform:translateY(-50%);translate:none;flex-direction:column;bottom:auto}}
+header{padding:16px 2.5%;gap:12px}
+.go,.zoom{display:flex;align-items:center;gap:6px}
+.go a,#original,#loading a{font-size:14px;font-weight:600;text-decoration:none;color:#884121;padding:10px;border-radius:7px;white-space:nowrap}
+.go a:first-child,#original{background:#f3e6dc}
+.go a:hover,#original:hover{background:#e6d5c7}
+.go a:focus-visible,#original:focus-visible{outline:2px solid #93452b}
+#loading{inset:0;pointer-events:none}
+#loading img{width:80%;height:83%;object-fit:contain;margin:4vh auto 0;display:block}
+#loading span{position:absolute;top:15px;left:2.5%;background:#faf9f5;padding:8px;pointer-events:auto;border-radius:6px}
+#loading:empty{display:none}
+#still{position:absolute;inset:0;overflow:auto;display:flex;cursor:grab}
+#still:active{cursor:grabbing}
+#photo{display:block;object-fit:contain;width:94%;height:91%;margin:auto;flex:none;user-select:none}
+.stills footer{flex-direction:row;flex-wrap:wrap}
+.zoom button{min-width:44px;background:#fff;border:1px solid var(--rule);font-size:17px}
+#size{font-size:14px}
+@media(max-width:1260px){header{flex-wrap:wrap}nav{order:4;width:100%;justify-content:center;background:transparent;border:none;padding:0}nav button{flex:1}}
+@media(max-width:780px){header{gap:7px 10px;padding:10px 3%}.brand svg{width:25px}.brand{gap:6px}h1{font-size:20px}.go{justify-content:space-between}.go a,#original{font-size:13px;padding:8px}body:not(.stills) .go{width:100%;order:5}nav button{padding:9px 6px;font-size:13px}.stills footer p{order:4;width:100%}#size{padding-inline:6px}#loading span{font-size:11px}#loading a{font-size:12px}#loading img{width:93%;height:75%}.stills .go{flex-wrap:wrap}}
+@media(max-width:440px){.stills .go{width:100%;order:4}.stills .zoom{gap:3px}.stills footer{gap:5px}.stills .zoom button{min-width:35px}}
+@media(max-height:520px){header{padding:3px 6px;flex-wrap:nowrap;gap:5px}header .go,body:not(.stills) .go{width:auto;order:5;gap:3px}header .go a{font-size:11px;padding:6px 5px}header nav{width:auto}header nav button{font-size:11px;padding:6px}.brand{display:none}.stills footer p{display:none}.zoom button,#original{padding:5px}.stills footer{justify-content:space-around}}
+</style></head>
+<body class="stills"><header><div class="brand"><svg viewBox="0 0 47 43" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 39V10L28 3v36M3 23h25M13 39V14l30-8v33M13 27h30"/></svg><div><h1>Hammond House</h1><div class="eyebrow">Still views</div></div></div>
+<nav aria-label="View"><button>Overview</button><button>Entry</button><button>Pool side</button><button>End</button></nav>
+
+<div class="go"><a href="./">Interactive 3D</a><a href="full.html">Full model ↗</a></div></header>
+<main><div id="ground"></div><div id="still"><img id="photo" alt="Overview of Hammond House" src="house-0.webp"></div></main>
+<footer><div class="zoom"><button aria-label="Zoom out">−</button><button id="size">Fit</button><button aria-label="Zoom in">+</button></div>
+<p>Still views · No 3D graphics required</p><a id="original" href="house-0.webp" target="_blank" rel="noopener">Full size ↗</a></footer>
+<script>
+const img=document.getElementById('photo'),box=document.getElementById('still'),buttons=[...document.querySelectorAll('nav button')];
+let scale=1;
+function zoom(factor){
+ scale=Math.max(1,Math.min(factor,5));
+ img.style.width=scale*94+'%';img.style.height=scale*91+'%';
+ box.scrollTo((box.scrollWidth-box.clientWidth)/2,(box.scrollHeight-box.clientHeight)/2);
+ document.getElementById('size').textContent=scale===1?'Fit':'Fit · '+Math.round(scale*100)+'%';
+}
+function select(n){
+ buttons.forEach((el,i)=>el.setAttribute('aria-pressed',i===n?'true':'false'));
+ img.alt='Hammond House · '+buttons[n].textContent;
+ document.getElementById('original').href=img.src='house-'+n+'.webp';
+ zoom(1);
+}
+buttons.forEach((el,i)=>el.onclick=()=>select(i));select(0);
+document.querySelectorAll('.zoom button').forEach((el,i)=>el.onclick=()=>zoom(i===1?1:i===0?scale/1.45:scale*1.45));
+let drag;
+box.onpointerdown=e=>{if(e.pointerType==='mouse'){box.setPointerCapture(e.pointerId);drag=[e.clientX+box.scrollLeft,e.clientY+box.scrollTop]}};
+box.onpointermove=e=>{if(drag)box.scrollTo(drag[0]-e.clientX,drag[1]-e.clientY)};
+box.onlostpointercapture=()=>{drag=null};img.draggable=false;
+</script></body></html>
