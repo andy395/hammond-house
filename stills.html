@@ -133,7 +133,7 @@ body.night{color-scheme:dark;color:#f2efe9;--paper:#25302d;--rule:#536059;--rust
 #site-panel label{display:flex;gap:5px;align-items:center;min-height:32px;cursor:pointer}
 #site-panel select{background:white;color:#2b3a30;border:1px solid #c8cec6;border-radius:7px;padding:7px;font:inherit}
 #site-panel input{accent-color:#374f40}#site-state{flex-basis:100%;text-align:center;color:#6f4c3e;font-size:11px}
-body.site-active main{background:linear-gradient(#d5e2e5,#f1ebdc 72%)}
+body.site-active main{background:linear-gradient(#a7c8db,#f4efde 56%)}
 .night.site-active main{background:linear-gradient(#35484c,#736c5f)}
 @media(max-width:760px) and (min-height:521px){#model-mode{display:flex;flex-wrap:wrap;justify-content:center;width:min(97%,410px);gap:1px}#model-mode button,#model-mode .room-link{font-size:12px;padding:7px 6px}#site-panel:not([hidden]){bottom:5px;gap:1px 9px;padding:4px;font-size:12px}#site-panel label{min-height:26px}}
 @media(max-height:520px){#site-panel:not([hidden]){bottom:3px;padding:2px;gap:2px 7px;font-size:11px}#site-panel select{padding:4px}#site-panel label{min-height:25px}#model-mode{max-width:98%;flex-wrap:wrap;justify-content:center;width:max-content}}
@@ -151,6 +151,11 @@ body.site-active main{background:linear-gradient(#d5e2e5,#f1ebdc 72%)}
  #site-view,#site-state{grid-column:1/-1;text-align:center}
 }
 @media(max-width:350px){#model-mode :nth-child(2){font-size:10px}}
+@media(max-width:760px) and (min-height:640px){
+ .site-active.front-view .tools{right:50%;top:auto;bottom:98px;transform:translateX(50%);flex-direction:row}
+ .site-active.front-view .tools button{width:39px;height:30px}
+}
+@media(max-width:365px){#gallery-mode button{padding-inline:8px}}
 dialog.hh-detail{margin:auto;inset:0;padding:0;color:#283832;background:#faf9f5;width:min(1030px,96vw);height:min(700px,95dvh);max-width:96vw;max-height:95dvh;border:0;border-radius:16px;box-shadow:0 18px 90px #10221b4d;font:14px/1.45 system-ui,sans-serif;overflow:hidden}
 dialog.hh-detail[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 .hh-detail::backdrop{background:#17252299;backdrop-filter:blur(4px)}
@@ -180,13 +185,13 @@ dialog.hh-detail[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 <nav aria-label="View"><button>Overview</button><button>Entry</button><button>Pool side</button><button>End</button></nav>
 <div class="go"><a id="back3d" href="./">Interactive 3D</a><button id="offline-open">Offline</button><a href="full.html">Full model ↗</a></div></header>
 <main><div id="ground"></div><div id="still"><img id="photo" alt="Hammond House"></div>
-<div id="gallery-mode"><button id="outside">Exterior</button><button id="frame">Construction</button></div>
+<div id="gallery-mode"><button id="outside">Exterior</button><button id="facade">On site</button><button id="frame">Construction</button></div>
 </main>
 <footer><div class="zoom"><button aria-label="Zoom out">−</button><button id="size">Fit</button><button aria-label="Zoom in">+</button></div>
 <p id="still-caption" role="status"></p><a id="original" target="_blank" rel="noopener">Full size ↗</a></footer>
 <dialog id="offline-dialog" aria-labelledby="offline-title">
  <h2 id="offline-title">Take the model offline</h2>
- <p>Save about 6 MB in this browser. Open Hammond House here to use the 3D model, room views, electrical guide and stills without a connection.</p>
+ <p>Save about 7 MB in this browser. Open Hammond House here to use the 3D model, room views, electrical guide and stills without a connection.</p>
  <p>Visual guide only. The original Full model, drawings and private records are excluded. Download your electrical draft separately.</p>
  <p id="offline-state" role="status"></p>
  <div><button id="download-view">Save offline</button><button id="forget-view" hidden>Remove copy</button><button id="close-view">Close</button></div>
@@ -214,7 +219,17 @@ dialog.hh-detail[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
    msg.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data)};
    reg.active.postMessage('status',[msg.port2]);
   });
-  remove.hidden=!reg;save.hidden=!!stamp;
+  // Older packs can still answer "ready" while missing this release's room data.
+  const current=stamp&&await Promise.all(['rooms-46ebb110c2.js','exterior-c3604ab7e7.js'].map(async name=>{
+   const hit=await caches.match(new URL(name,scope).href);
+   return !!hit;
+  })).then(hits=>hits.every(Boolean));
+  remove.hidden=!reg;save.hidden=false;
+  save.textContent=stamp?'Check for updates':'Save offline';
+  if(stamp&&!current){
+   state.textContent='A previous model is saved. Check for updates while connected to save the current views.';
+   open.textContent='Offline · Update';return;
+  }
   state.textContent=stamp?'Ready offline · Saved '+new Date(stamp).toLocaleString('en-AU')+'. Check here again before leaving coverage.':reg?'Offline copy incomplete. Remove it and save again while connected.':'No offline copy saved in this browser.';
   open.textContent=stamp?'Offline ✓':'Offline';
  }
@@ -227,8 +242,8 @@ dialog.hh-detail[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
  save.onclick=async()=>{
   locking(true);state.textContent='Saving and checking the public files…';
   try{
-   await registration();
-   const reg=await sw.register(worker,{scope,updateViaCache:'none'});
+   const existing=await registration();
+   const reg=existing?await existing.update():await sw.register(worker,{scope,updateViaCache:'none'});
    const w=reg.installing||reg.waiting||reg.active;
    await new Promise((resolve,reject)=>{
     const timer=setTimeout(reject,90000);
@@ -237,7 +252,7 @@ dialog.hh-detail[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 
    });
    await inspect();
-  }catch{state.textContent='Could not confirm a complete copy. Check storage and connection, then retry.'}finally{locking(false)}
+  }catch{state.textContent='The update could not be verified. Check storage and connection, then retry. Any previous working copy is kept.'}finally{locking(false)}
  };
  remove.onclick=async()=>{
   locking(true);
@@ -252,7 +267,7 @@ dialog.hh-detail[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 
 <script>
 const el=id=>document.getElementById(id),img=el('photo'),box=el('still'),nav=document.querySelector('nav');
-const sets=[['Overview','Entry','Pool side','End'],['Foundations','Stumps','Bearers','Joists','Walls','Roof']];
+const sets=[['Overview','Entry','Pool side','End'],['Foundations','Stumps','Bearers','Joists','Walls','Roof'],['Entry façade','Pool façade']];
 let scale=1,mode,index=0;
 function zoom(factor){
  scale=Math.max(1,Math.min(factor,5));
@@ -264,15 +279,16 @@ function select(n){
  index=n;
  [...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
  img.alt='Hammond House · '+sets[mode][n];
- el('original').href=img.src=(mode?'stage-':'house-')+n+'.webp';
- el('still-caption').textContent=mode?(n+1)+' / 6 · '+sets[1][n]+' · Indicative only':'Still views · No 3D graphics required';
- el('back3d').href=mode?'./#stage-'+n:'./';
- history.replaceState(null,'',mode?'#stage-'+n:'#view-'+n);
+ const view=mode===2?n+4:n;
+ el('original').href=img.src=(mode===1?'stage-':'house-')+view+'.webp';
+ el('still-caption').textContent=mode===2?'Site study · Illustrative planting and finishes':mode?(n+1)+' / 6 · '+sets[1][n]+' · Indicative only':'Still views · No 3D graphics required';
+ el('back3d').href=mode===2?'./#'+(n?'pool':'entry')+'-facade':mode?'./#stage-'+n:'./';
+ history.replaceState(null,'',mode===1?'#stage-'+n:'#view-'+view);
 }
 function show(i,n=0){
  mode=i;nav.replaceChildren();
  document.body.classList.toggle('frames',!!i);
- el('outside').setAttribute('aria-pressed',!i);el('frame').setAttribute('aria-pressed',!!i);
+ el('outside').setAttribute('aria-pressed',!i);el('frame').setAttribute('aria-pressed',i===1);el('facade').setAttribute('aria-pressed',i===2);
  sets[mode].forEach((title,k)=>{
   const b=document.createElement('button');b.textContent=title;nav.append(b);
   b.onclick=()=>{select(k);if(!mode)zoom(1)};
@@ -282,9 +298,10 @@ function show(i,n=0){
 function restore(){
  const m=location.hash.match(/^#stage-([0-5])$/);
  if(m||location.hash==='#construction')show(1,m?+m[1]:0);
+ else if(/^#view-[45]$/.test(location.hash))show(2,+location.hash.at(-1)-4);
  else show(0,+(location.hash.match(/^#view-([0-3])$/)?.[1]||0));
 }
-el('outside').onclick=()=>show(0);el('frame').onclick=()=>show(1);
+el('facade').onclick=()=>show(2);el('outside').onclick=()=>show(0);el('frame').onclick=()=>show(1);
 document.addEventListener('keydown',e=>{
  if(['ArrowLeft','ArrowRight'].includes(e.key)&&!e.altKey&&!e.metaKey){e.preventDefault();nav.children[(index+(e.key==='ArrowLeft'?-1:1)+sets[mode].length)%sets[mode].length].click()}
 });
