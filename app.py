@@ -1,4 +1,5 @@
 """Temporary access rehearsal. One worker, sample content only, no project storage."""
+import recovery
 import hashlib
 import re
 import os
@@ -17,7 +18,7 @@ from google.oauth2 import id_token
 from google.auth.transport.requests import Request
 
 app=Flask(__name__)
-app.config['MAX_CONTENT_LENGTH']=16384
+app.config['MAX_CONTENT_LENGTH']=131072
 SITE=os.getenv('RENDER_EXTERNAL_URL','').rstrip('/')
 CLIENT=os.getenv('HH_WEB_CLIENT','')
 OWNER=os.getenv('HH_ACCOUNT_DIGEST','')
@@ -67,6 +68,7 @@ def sweep():
 @app.before_request
 def gate():
     if request.endpoint=='health':return
+    if request.endpoint!='restore_checkpoint' and (request.content_length or 0)>16384:abort(413)
     if request.method=='POST' and (not configured() or request.headers.get('Origin')!=SITE or
             (not request.is_json and request.endpoint!='preview')):
         abort(403)
@@ -272,6 +274,9 @@ def state():
             desc['opened']=(key,desc['rev']) in s.get('opened',())
             if not field:
                 desc['proposalOpened']=(key,initial[key]+1) in s.get('opened',())
+        info['restored']=getattr(journal,'imported',None)
+        if not field:
+            info['canRestore']=not (journal.persistent or previews or pending or info['restored'] or rows or info['checks'] or revisions!=initial or len(sessions)!=1)
         if field:
             info['received']=revisions[s['sheet']] in s['received']
         else:
@@ -331,11 +336,20 @@ def record():
         check=data['action'] in reasons
         if (check or data['action']==actions[0]) and (key,revisions[key]) not in s.get('opened',()):abort(412)
         if check:
+            token=request.headers.get('X-Check-Id')
+            if token:
+                if not re.fullmatch('[a-f0-9-]{36}',token):abort(400)
+                payload=(key,data['revision'],data['pin'],data['action'])
+                saved=s.setdefault('submitted',{})
+                if token in saved:
+                    if saved[token]!=payload:abort(409)
+                    return jsonify(ok=True)
             existing=journal.checks(s['ident'])
             if any(c['sheet']==key and c['rev']==revisions[key] and c['pin']==data['pin']
                    and c['reason']==data['action'] and c['reviewed'] is None for c in existing):abort(409)
             if not journal.persistent and len(journal.checks())>=200:abort(429)
             add_event(s,key,data['pin'],'Check',reason=data['action'])
+            if token:saved[token]=payload
             return jsonify(ok=True)
         if field_view() and data['action']==actions[0]:
             if revisions[key] in s['received']:return jsonify(ok=True)
@@ -357,6 +371,29 @@ def review():
         add_event(owner,key,data['pin'],'Review',review=data['id'])
         return jsonify(ok=True)
 
+@app.get('/checkpoint.json')
+def export_checkpoint():
+    with lock:
+        current()
+        if journal.persistent:abort(404)
+        response=jsonify(recovery.checkpoint(journal))
+        response.headers['Content-Disposition']='attachment; filename="Hammond-sample-recovery.json"'
+        return response
+
+@app.post('/restore')
+def restore_checkpoint():
+    data=body('session','checkpoint')
+    with lock:
+        owner=current()
+        if journal.persistent:abort(404)
+        if (owner['ident']!=data['session'] or len(sessions)!=1 or previews or pending
+                or journal.recent() or journal.checks() or revisions!=initial or getattr(journal,'imported',None)):abort(409)
+        try:recovery.restore(journal,data['checkpoint'],pins,reasons,actions)
+        except (ValueError,TypeError,OverflowError):abort(400)
+        owner.pop('opened',None)
+        owner.pop('submitted',None)
+        return jsonify(ok=True)
+
 @app.get('/sample-pack.zip')
 def pack():
     with lock:
@@ -364,6 +401,7 @@ def pack():
         rows=journal.recent(-1)
         issued=revisions.copy()
         checks=journal.checks()
+        imported=getattr(journal,"imported",None)
     buf=BytesIO()
     register=StringIO(newline='')
     writer=csv.writer(register)
@@ -393,7 +431,8 @@ def pack():
             out.writestr('Site checks.csv',ledger.getvalue().encode('utf-8-sig'))
         out.writestr('Read me.txt','Hammond House sample only. Never use for construction.\n'
             'Check the live desk for changes. This copy cannot be recalled.\n'
-            'Exported at '+datetime.now(timezone.utc).isoformat()+'\n'
+            +('Includes restored sample history. No access or receipt rights were restored.\n' if imported else '')
+            +'Exported at '+datetime.now(timezone.utc).isoformat()+'\n'
             +('Saved sample history.\n' if journal.persistent else 'Up to 60 most recent sample actions since the last service start.\n')
             +'Receipts and site check reviews do not authorise work. Earlier checks do not carry forward.\n')
         for (sheet,rev),pdf in drawings().items():

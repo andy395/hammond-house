@@ -6,6 +6,8 @@ let pairedId;
 let key,pin,data,closed=false,busy=false,readId=0,changed=false;
 const say=text=>$('status').textContent=text;
 function end(){
+ if(closed)return;
+ if(field&&data)for(const item of stored())try{localStorage.removeItem(item.id)}catch{}
  closed=true;data=null;
  document.querySelector('main').replaceChildren();
  document.querySelector('nav').remove();
@@ -14,11 +16,82 @@ function end(){
  p.textContent=guest?'This test is closed. You can create a new test from the owner desk.':field?'Close this tab. Start a new preview from the owner desk.':'Reload this page to sign in again.';
  document.querySelector('main').append(h,p);
 }
-async function api(path,body){
- const res=await fetch(prefix+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+async function api(path,body,token){
+ const res=await fetch(prefix+path,body?{method:'POST',headers:{'Content-Type':'application/json',...(token?{'X-Check-Id':token}:{})},body:JSON.stringify(body)}:{cache:'no-store'});
  if(!res.ok)throw Object.assign(Error('Request failed'),{code:res.status});
  return res.json();
 }
+// Only fictional pin choices are retained. No drawing, credential or email is stored.
+const queuePrefix='hh.sample.pending.v1.';
+let disconnected=false,syncing=false;
+function stored(){
+ try{
+  const rows=[];
+  for(const id of Object.keys(localStorage).filter(id=>id.startsWith(queuePrefix))){
+   const item=JSON.parse(localStorage.getItem(id));
+   if(!item||!(item.until>Date.now()/1000)){localStorage.removeItem(id);continue}
+   if(item.payload.session===data.session)rows.push({...item,id});
+  }
+  return rows;
+ }catch{return []}
+}
+function queueStatus(){
+ if(!field||closed||!data)return;
+ const rows=stored(),box=$('pending');box.replaceChildren();
+ $('network').textContent=disconnected?'Offline · pending checks stay on this browser until access expires. Reconnect to verify.':
+  rows.length?rows.length+' awaiting sync or review':'Connected · sample checks can be queued offline';
+ for(const item of rows){
+  const p=item.payload,old=data.sheets[p.sheet]?.rev!==p.revision;
+  const row=text('p',p.pin+' · Rev '+p.revision+' · '+p.action+' — '+(old?'Earlier issue. Select the current pin and check the new PDF.':item.warning||'Pending connection'));
+  row.append(button('Discard',()=>{if(confirm('Discard this pending sample check?')){localStorage.removeItem(item.id);queueStatus();updateEntry()}}));
+  box.append(row);
+ }
+}
+function queueCheck(payload,token){
+ try{
+  const id=queuePrefix+token;
+  localStorage.setItem(id,JSON.stringify({payload,until:data.expires}));
+  disconnected=true;queueStatus();updateEntry();
+  say('Pending on this browser. Reopen this assignment online before it expires to sync.');
+ }catch{say('Browser storage unavailable. Keep your original and retry online.')}
+}
+async function flush(){
+ if(!field||!data||closed||syncing||disconnected)return;
+ syncing=true;
+ try{
+  for(const item of stored()){
+   const p=item.payload;
+   if(item.warning||data.sheets[p.sheet]?.rev!==p.revision||!data.reasons.includes(p.action))continue;
+   try{
+    await api('record',p,item.id.slice(queuePrefix.length));localStorage.removeItem(item.id);
+    say('Synced '+p.pin+' · Rev '+p.revision+'.');await refresh();
+   }catch(e){
+    if([401,403].includes(e.code))return end();
+    if(![400,409,412,429].includes(e.code)){disconnected=true;break}
+    item.warning='Check the current issue and existing checks before retrying.';
+    localStorage.setItem(item.id,JSON.stringify(item));
+   }
+  }
+ }finally{syncing=false;queueStatus();if(data&&!closed)updateEntry()}
+}
+if(field){
+ addEventListener('online',refresh);
+ addEventListener('offline',()=>{disconnected=true;queueStatus()});
+ setInterval(()=>{if(data&&!closed&&Date.now()/1000>=data.expires)end()},1000);
+}
+if($('restoreFile'))$('restoreFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';
+ if(!file||file.size>125000)return say('Choose a small Hammond sample recovery JSON file.');
+ let checkpoint;
+ try{checkpoint=JSON.parse(await file.text())}catch{return say('Unable to read this sample file.')}
+ if(!data?.canRestore||!confirm('Restore the fictional drawings, checks and activity into this empty trial? Access and sign-ins stay separate.'))return;
+ perform(async()=>{
+  try{await api('restore',{session:data.session,checkpoint})}
+  catch(e){if(e.code===400)return say('File rejected. Use an unmodified recovery file from this sample version.');throw e}
+  await refresh();say('Restored sample history. Open the PDFs again before recording new checks.');
+ });
+};
+
 function fail(e){
  if(closed)return;
  if([401,403].includes(e.code))return end();
@@ -28,6 +101,7 @@ function fail(e){
   say('The issue, check or assignment may have changed. Review the refreshed desk before trying again.');
   refresh();return;
  }
+ if(field&&data&&!e.code){disconnected=true;queueStatus();return}
  $('content').hidden=true;
  say('Unable to check access. Refresh when you are connected.');
 }
@@ -44,11 +118,12 @@ function pdf(k,r){return prefix+'sheet/'+k+'/'+r+'.pdf'}
 function updateEntry(){
  const choice=$('action').value,receipt=choice===data.actions[0],check=data.reasons.includes(choice);
  const sheet=data.sheets[key],done=field&&data.received;
+ const queued=field&&check&&stored().some(({payload:p})=>p.pin===pin&&p.sheet===key&&p.revision===sheet.rev&&p.action===choice);
  const duplicate=check&&data.checks.some(c=>c.mine&&c.sheet===key&&c.rev===sheet.rev&&c.pin===pin&&c.reason===choice&&!c.reviewed);
- $('record').disabled=(receipt&&done)||((receipt||check)&&!sheet.opened)||duplicate;
+ $('record').disabled=(receipt&&done)||((receipt||check)&&!sheet.opened)||duplicate||queued;
  $('record').textContent=check?'Raise site check':'Record sample';
  $('receiptHelp').textContent=receipt&&done?'Receipt recorded. Select another action if needed.':
-  duplicate?'You already have this check awaiting review here.':
+  queued?'This check is pending on this browser.':duplicate?'You already have this check awaiting review here.':
   (receipt||check)&&!sheet.opened?'Open the current PDF above, then return here.':
   receipt?'Confirm only if you received this revision. Receipt does not authorise work.':
   check?'For '+pin+' · Sheet '+key+' · Rev '+sheet.rev+'. The owner can review this check.':'Activity log only. Choose a site check to request owner review.';
@@ -147,6 +222,9 @@ function select(k,p){
 function render(next){
  const previous=data;
  data=next;
+ $('restored').hidden=!data.restored;
+ if(data.restored)$('restored').textContent='Includes imported sample history from '+new Date(data.restored*1000).toLocaleString('en-AU')+'.';
+ if($('restoreFile'))$('restoreFile').disabled=!data.canRestore;
  const first=Object.keys(data.sheets)[0];
  if(!data.sheets[key]){key=first;pin=data.sheets[key].start}
  if(previous&&previous.sheets[key]?.rev!==data.sheets[key].rev){
@@ -212,7 +290,9 @@ async function refresh(){
   if(id!==readId||closed)return;
   if(data&&data.session!==next.session)return end();
   if(next.field!==field)return end();
+  disconnected=false;
   if(JSON.stringify(data)!==JSON.stringify(next)||$('content').hidden)render(next);
+  if(field){queueStatus();await flush()}
  }catch(e){if(id===readId)fail(e)}
 }
 $('entry').onsubmit=e=>{
@@ -222,7 +302,12 @@ $('entry').onsubmit=e=>{
  perform(async()=>{
   if(changed&&!confirm('Confirm you reviewed Rev '+sheet.rev+' of Sheet '+key+' before recording this sample.'))return;
   changed=false;
-  await api('record',payload);await refresh();if(!closed)say('Recorded for '+payload.pin+' · Sheet '+payload.sheet+' · Rev '+payload.revision+'.');
+  const token=field&&data.reasons.includes(choice)?crypto.randomUUID():null;
+  try{await api('record',payload,token)}catch(e){
+   if(token&&!e.code&&!closed)return queueCheck(payload,token);
+   throw e;
+  }
+  await refresh();if(!closed)say('Recorded for '+payload.pin+' · Sheet '+payload.sheet+' · Rev '+payload.revision+'.');
  });
 };
 if(!field){

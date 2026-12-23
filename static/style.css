@@ -49,3 +49,6 @@ button:disabled,button:disabled:hover{border-color:#dce1dc;background:#e7ece7;co
 .check.pending{border-color:#ba6729;background:#fbf0e2}.check span{display:block;margin-top:4px}.check a{margin:0}
 .check div{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.check div:empty{display:none}
 #action{max-width:100%}.grid>*{min-width:0}
+.recovery,.sync{background:#edf1eb;border-radius:9px;padding:14px;margin:14px 0;font-size:13px;overflow-wrap:anywhere}
+.recovery summary{cursor:pointer;font-weight:600}.recovery input{width:100%;display:block;margin:8px 0}.recovery label{font-weight:600}
+.sync button{padding:6px 10px;margin-left:10px}.sync p{margin-top:6px}
