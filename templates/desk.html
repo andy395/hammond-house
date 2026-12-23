@@ -19,17 +19,29 @@
 <section class="paper">
 <div class="spread"><div id="tabs" aria-label="Sample sheets"></div><a id="pdf" class="doc" target="_blank" rel="noopener">Open PDF ↗</a></div>
 <div class="sheet"><small id="sheetid"></small><h2 id="title"></h2>
-<div class="plan" aria-label="Select a sample location">
+<div class="spread mode"><div role="group" aria-label="Drawing view"><button id="flat" aria-pressed="true">Plan</button><button id="angle" aria-pressed="false">Angled</button></div><span id="pinHint">Select a pin</span></div>
+<div id="diagram" class="plan" aria-label="Select a sample location">
 <svg viewBox="0 0 400 240" aria-hidden="true" fill="none" stroke="currentColor">
+<g id="supports" stroke-linecap="round">
+<path d="M144 79L346 156L254 218L52 141Z" fill="#dfe5dc" stroke="none"/>
+<path d="M144 47v32M346 124v32M254 186v32M52 109v32" stroke="#ad8465" stroke-width="11"/>
+<path d="M144 47v32M346 124v32M254 186v32M52 109v32" stroke="#704e36" stroke-width="3"/>
+<path d="M52 109L254 186L346 124" stroke="#a1b6a8" stroke-width="12" transform="translate(0 6)"/>
+</g><g id="frame">
 <g stroke-dasharray="4 6" opacity=".5"><path d="M0 48H400M0 192H400M80 0V240M320 0V240"/></g>
-<path stroke-width="4" d="M80 48H320V192H80Z"/><path d="M85 53H315V187H85Z"/>
+<path fill="#f9fbf6" stroke-width="4" d="M80 48H320V192H80Z"/><path d="M85 53H315V187H85Z"/>
 <g id="detail" stroke-width="2"><path d="M184 48V192M190 48V192M184 105H80M184 111H80M190 131H320M190 137H320"/></g>
-<g id="bracing"><path stroke-width="2" d="M80 48L320 192M80 192L320 48"/><circle cx="200" cy="120" r="16"/></g></svg>
+<g id="bracing"><path stroke-width="2" d="M80 48L320 192M80 192L320 48"/><circle cx="200" cy="120" r="16"/></g></g></svg>
 <div id="pins"></div></div>
-<p>Choose a location to record a sample action.</p></div>
+<p>Fictional layout · A dot marks a check awaiting review.</p></div>
 <div id="revision"><strong id="revtitle"></strong><p id="revnote"></p>
 {% if not field %}<div class="revision-actions"><a id="other" target="_blank" rel="noopener"></a><button id="issue">Issue sample revision</button></div>{% endif %}
-</div></section>
+</div>
+<section class="checks">
+<div class="spread"><h3>{{ 'Your site checks' if field else 'Site checks · all sheets' }}</h3><span class="badge" id="pendingCount"></span></div>
+<p id="checkNote">Open the PDF and select a site check under Sample action. Review does not authorise work.</p>
+<div id="checkList" aria-live="polite"></div>
+</section></section>
 <aside>
 <small>Selected location</small><h2 id="selection"></h2>
 <form id="entry"><label>Sample action<select id="action"></select></label><p id="receiptHelp" aria-live="polite"></p><button class="primary" id="record" aria-describedby="receiptHelp" disabled>Record sample</button></form>
@@ -54,7 +66,7 @@
 </section>
 {% endif %}
 <div id="sessions"></div></section>
-<section class="export"><a class="doc" href="/sample-pack.zip" id="export">Download sample register ↓</a><p>ZIP with both issued sheets, earlier issues and {% if persistent %}saved activity{% else %}up to 60 recent actions{% endif %}. Keep this copy private.</p></section>
+<section class="export"><a class="doc" href="/sample-pack.zip" id="export">Download sample register ↓</a><p>ZIP with both issued sheets, earlier issues, site checks and {% if persistent %}saved activity{% else %}up to 60 recent actions{% endif %}. Keep this copy private.</p></section>
 {% endif %}
 <div class="history"><h3>Recent activity</h3><span id="total"></span></div><div id="log"></div></aside>
 </div></div>

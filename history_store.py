@@ -89,6 +89,13 @@ class Journal:
             initialise(self.db)
         try:
             self.revisions = validate(self.db)
+            # Keep checks independent of the in-memory activity window.
+            with self.db:
+                self.db.execute("""CREATE TABLE IF NOT EXISTS site_checks(
+                    id INTEGER PRIMARY KEY, sheet TEXT NOT NULL, rev INTEGER NOT NULL,
+                    pin TEXT NOT NULL, reason TEXT NOT NULL, actor TEXT NOT NULL,
+                    role TEXT NOT NULL, raised INTEGER NOT NULL, reviewed INTEGER, reviewer TEXT,
+                    FOREIGN KEY(sheet,rev) REFERENCES drawings(sheet,rev))""")
         except BaseException:
             self.db.close()
             raise
@@ -98,8 +105,24 @@ class Journal:
         return [dict(row) for row in self.db.execute(
             'SELECT sheet,rev,pin,action,role,actor AS "by",at FROM activity ORDER BY id DESC LIMIT ?', (limit,))]
 
-    def append(self, event):
+    def checks(self, actor=None):
+        return [dict(row) for row in self.db.execute("""
+            SELECT id,sheet,rev,pin,reason,role,raised,reviewed FROM site_checks
+            WHERE (? IS NULL OR actor=?) ORDER BY reviewed IS NOT NULL, id DESC""", (actor, actor))]
+
+    def append(self, event, *, reason=None, review=None):
         with self.db:
+            if reason:
+                cursor = self.db.execute("""INSERT INTO site_checks(sheet,rev,pin,reason,actor,role,raised)
+                    VALUES(:sheet,:rev,:pin,:reason,:by,:role,:at)""", dict(event,reason=reason))
+                event['action'] = f"Check #{cursor.lastrowid} · {reason}"
+            if review is not None:
+                updated = self.db.execute("""UPDATE site_checks SET reviewed=:at, reviewer=:by
+                    WHERE id=:check AND sheet=:sheet AND rev=:rev AND pin=:pin AND reviewed IS NULL""",
+                    dict(event,check=review))
+                if updated.rowcount != 1:
+                    raise ValueError('Check no longer pending.')
+                event['action'] = f'Check #{review} reviewed'
             self.db.execute('''INSERT INTO activity(sheet,rev,pin,action,role,actor,at)
                              VALUES(:sheet,:rev,:pin,:action,:role,:by,:at)''', event)
             if not self.persistent:

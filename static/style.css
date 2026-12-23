@@ -29,3 +29,23 @@ h3{font-size:16px;margin:0}.sheet p,#revision p,#access p{font-size:13px;line-he
 
 #receiptHelp{font-size:13px;margin:8px 0 0}#receiptHelp:empty{display:none}
 button:disabled,button:disabled:hover{border-color:#dce1dc;background:#e7ece7;color:#505f56;cursor:default}
+
+.mode{margin-bottom:18px;font-size:13px}.mode button,.checks button{padding:8px 12px;font-size:13px;min-height:40px}
+.mode button+button{margin-left:5px}#pinHint{color:#52645a}
+.plan:not(.angled) #supports{display:none}
+.angled button[data-pin="A1"]{left:36.12%;top:19.68%}
+.angled button[data-pin="A2"]{left:86.52%;top:51.68%}
+.angled button[data-pin="B1"]{left:13.08%;top:45.48%}
+.angled button[data-pin="B2"]{left:63.48%;top:77.48%}
+.angled button[data-pin="C1"]{left:63.1%;top:61.07%}
+.angled button[data-pin="C2"]{left:49.8%;top:48.58%}
+.angled:has([data-pin="C1"]){margin-bottom:28px}
+.angled button[data-pin="C1"]{transform:translate(-50%,-100%)}
+.angled button[data-pin="C1"]::before{content:"";position:absolute;top:100%;left:calc(50% - 2px);height:5px;width:4px;background:var(--rust)}
+.plan .waiting::after{content:"";position:absolute;right:-4px;top:-4px;background:#d08023;border:2px solid white;border-radius:50%;width:11px;height:11px}
+.checks{margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
+.checks p,.checks a,.checks span{font-size:13px}.checks p{margin-top:6px}
+#checkList{max-height:410px;overflow:auto}.check{margin:12px 0 0;padding:14px;border-radius:8px;background:#f3f4ef;font-size:14px;border-left:3px solid #b7c6bc}
+.check.pending{border-color:#ba6729;background:#fbf0e2}.check span{display:block;margin-top:4px}.check a{margin:0}
+.check div{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.check div:empty{display:none}
+#action{max-width:100%}.grid>*{min-width:0}

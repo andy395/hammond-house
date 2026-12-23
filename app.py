@@ -40,7 +40,8 @@ locations={'A1':'Upper left','A2':'Upper right','B1':'Lower left','B2':'Lower ri
 changes={'A':('C1','East cross member'),'B':('C2','Centre connection')}
 sheets={'A':('Support layout','Sample sheet A','A1'),
         'B':('Connection review','Sample sheet B','B2')}
-actions=['Drawing received','Inspection requested','Question raised']
+reasons=['Model and drawing differ','Check before covering','Clarify connection detail']
+actions=['Drawing received','Inspection requested','Question raised']+reasons
 def configured():
     return SITE.startswith('https://') and CLIENT.endswith('.apps.googleusercontent.com') and len(OWNER)==64
 
@@ -262,8 +263,11 @@ def state():
               (not field or v['by']==s['ident'] and v['rev']==revisions[v['sheet']])]
         def until(deadline):
             return int(time.time()+deadline-time.monotonic())
+        mine={c['id'] for c in journal.checks(s['ident'])}
         info=dict(expires=until(s['expiry']),field=field,session=s['ident'],sheets={k:describe(k) for k in keys},
-                  actions=actions,events=rows[:20])
+                  actions=actions,events=rows[:20],reasons=reasons,
+                  checks=[dict(c,mine=c['id'] in mine) for c in journal.checks(s['ident'] if field else None)
+                          if c['sheet'] in keys and (not field or c['rev']==revisions[c['sheet']])])
         for key,desc in info['sheets'].items():
             desc['opened']=(key,desc['rev']) in s.get('opened',())
             if not field:
@@ -292,11 +296,11 @@ def drawing(key,rev):
             session.setdefault('opened',set()).add((key,rev))
         return response
 
-def add_event(s,key,pin,action):
+def add_event(s,key,pin,action,**details):
     event=dict(sheet=key,pin=pin,action=action,rev=revisions[key]+int(action==ISSUE),
                            role=('Builder' if 'email' in s else 'Builder preview') if field_view() else 'Owner',
                            by=s['ident'],at=int(time.time()))
-    journal.append(event)
+    journal.append(event,**details)
 
 @app.post('/issue')
 def issue():
@@ -324,11 +328,33 @@ def record():
         s=authorize(key)
         if data['session']!=s['ident'] or data['revision']!=revisions[key]:abort(409)
         if data['action'] not in actions or data['pin'] not in pins(key,revisions[key]):abort(400)
-        if data['action']==actions[0] and (key,revisions[key]) not in s.get('opened',()):abort(412)
+        check=data['action'] in reasons
+        if (check or data['action']==actions[0]) and (key,revisions[key]) not in s.get('opened',()):abort(412)
+        if check:
+            existing=journal.checks(s['ident'])
+            if any(c['sheet']==key and c['rev']==revisions[key] and c['pin']==data['pin']
+                   and c['reason']==data['action'] and c['reviewed'] is None for c in existing):abort(409)
+            if not journal.persistent and len(journal.checks())>=200:abort(429)
+            add_event(s,key,data['pin'],'Check',reason=data['action'])
+            return jsonify(ok=True)
         if field_view() and data['action']==actions[0]:
             if revisions[key] in s['received']:return jsonify(ok=True)
         add_event(s,key,data['pin'],data['action'])
         if field_view() and data['action']==actions[0]:s['received'].add(revisions[key])
+        return jsonify(ok=True)
+
+@app.post('/review')
+def review():
+    data=body('sheet','revision','session','pin','id')
+    key=data['sheet']
+    if not isinstance(key,str) or type(data['id']) is not int:abort(400)
+    with lock:
+        owner=authorize(key)
+        if data['session']!=owner['ident'] or data['revision']!=revisions[key]:abort(409)
+        if not any(c['id']==data['id'] and c['sheet']==key and c['rev']==revisions[key]
+                   and c['pin']==data['pin'] and c['reviewed'] is None for c in journal.checks()):abort(409)
+        if (key,revisions[key]) not in owner.get('opened',()):abort(412)
+        add_event(owner,key,data['pin'],'Review',review=data['id'])
         return jsonify(ok=True)
 
 @app.get('/sample-pack.zip')
@@ -337,6 +363,7 @@ def pack():
         current()
         rows=journal.recent(-1)
         issued=revisions.copy()
+        checks=journal.checks()
     buf=BytesIO()
     register=StringIO(newline='')
     writer=csv.writer(register)
@@ -351,11 +378,24 @@ def pack():
               datetime.fromtimestamp(e['at'],timezone.utc).isoformat())
     with zipfile.ZipFile(buf,'w',compression=zipfile.ZIP_DEFLATED) as out:
         out.writestr('Sample register.csv',register.getvalue().encode('utf-8-sig'))
+        if checks:
+            ledger=StringIO(newline='')
+            table=csv.writer(ledger)
+            table.writerow(['Check','Sheet','Revision','Drawing','Location','Reason','Raised by',
+                            'Raised (UTC)','Issue at export','Review','Owner reviewed (UTC)'])
+            def stamp(t):
+                return datetime.fromtimestamp(t,timezone.utc).isoformat() if t else ''
+            for c in checks:
+                k,r=c['sheet'],c['rev']
+                table.writerow([c['id'],k,r,f'{k}-{r}.pdf',c['pin'],c['reason'],c['role'],stamp(c['raised']),
+                                'Current' if r==issued[k] else 'Earlier issue',
+                                'Reviewed' if c['reviewed'] else 'Unreviewed',stamp(c['reviewed'])])
+            out.writestr('Site checks.csv',ledger.getvalue().encode('utf-8-sig'))
         out.writestr('Read me.txt','Hammond House sample only. Never use for construction.\n'
             'Check the live desk for changes. This copy cannot be recalled.\n'
             'Exported at '+datetime.now(timezone.utc).isoformat()+'\n'
             +('Saved sample history.\n' if journal.persistent else 'Up to 60 most recent sample actions since the last service start.\n')
-            +'A receipt acknowledges a drawing only. It does not authorise work.\n')
+            +'Receipts and site check reviews do not authorise work. Earlier checks do not carry forward.\n')
         for (sheet,rev),pdf in drawings().items():
             if rev<=issued[sheet]:
                 out.writestr(f'{sheet}-{rev}.pdf',pdf)
