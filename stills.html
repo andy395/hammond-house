@@ -220,7 +220,7 @@ dialog.hh-detail[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
    reg.active.postMessage('status',[msg.port2]);
   });
   // Older packs can still answer "ready" while missing this release's room data.
-  const current=stamp&&await Promise.all(['rooms-46ebb110c2.js','exterior-c3604ab7e7.js'].map(async name=>{
+  const current=stamp&&await Promise.all(['rooms-46ebb110c2.js','exterior-37e7c4eb03.js'].map(async name=>{
    const hit=await caches.match(new URL(name,scope).href);
    return !!hit;
   })).then(hits=>hits.every(Boolean));
