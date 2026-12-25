@@ -21,6 +21,8 @@ footer p{color:#656b62;font-size:12px;text-align:right}
 @media(max-width:1040px){header{flex-wrap:wrap}nav{order:3;justify-content:center;width:100%;background:transparent;border:none;padding:0}nav button{flex:1}header,footer{padding:14px 2.5%}footer{flex-direction:column}footer p{text-align:center}}
 @media(max-width:650px){header{gap:10px}.brand{gap:6px}.brand svg{width:23px}h1{font-size:20px}.eyebrow{font-size:8px;letter-spacing:1px}button,nav button,.palette button{font-size:12px;padding:9px 7px}.tools{top:auto;bottom:10px;transform:none;right:50%;translate:50% 0;flex-direction:row}.palette{gap:3px;flex-wrap:wrap;justify-content:center}.palette button{gap:5px}.palette button:before{width:14px;height:14px}#info{font-size:11px;top:14px}footer{gap:5px}footer p{font-size:11px}.switch{padding:2px}}
 @media(max-height:520px){header,footer{padding:4px 1%}header{gap:2px;flex-wrap:nowrap}.brand svg,.eyebrow,footer p,#info{display:none}h1{font-size:18px}.switch{order:4}nav{width:auto}button,.palette button{font-size:11px;padding:6px}footer{flex-direction:row;justify-content:center}.tools{right:10px;top:50%;transform:translateY(-50%);translate:none;flex-direction:column;bottom:auto}}
+@media(max-width:480px){header .brand svg,.brand .eyebrow{display:none}.brand h1{font-size:16px}.switch button{padding:9px 5px;font-size:11px}.switch{gap:1px}}
+@media(max-width:355px){.brand h1{max-width:85px}}
 header{padding:16px 2.5%;gap:12px}
 .go,.zoom{display:flex;align-items:center;gap:6px}
 .go a,#original,#loading a{font-size:14px;font-weight:600;text-decoration:none;color:#884121;padding:10px;border-radius:7px;white-space:nowrap}
@@ -200,10 +202,10 @@ dialog.link-card::backdrop{background:#18252085;backdrop-filter:blur(3px)}
 </style></head>
 <body><header><div class="brand"><svg viewBox="0 0 47 43" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 39V10L28 3v36M3 23h25M13 39V14l30-8v33M13 27h30"/></svg><div><h1>Hammond House</h1><div class="eyebrow">Exterior study</div></div></div>
 <nav aria-label="View"><button>Overview</button><button>Entry</button><button>Pool side</button><button>End</button></nav>
-<div class="switch" aria-label="Rendering"><button aria-pressed="true">Basic</button><button aria-pressed="false">Detailed</button></div><div class="go"><a href="stills.html">Still views</a><button id="theme" aria-pressed="false">Dark</button><a href="full.html" title="Original model with construction and electrical tools">Full model ↗</a></div></header>
-<main><div id="ground"></div><div id="viewport" data-rooms="rooms-46ebb110c2.js"></div><section id="model-mode" aria-label="Model view">
+<div class="switch" aria-label="Rendering"><button aria-pressed="true">Basic</button><button aria-pressed="false">Detailed</button><button aria-pressed="false" title="Wrap surfaces with samples from exterior renders">Render</button></div><div class="go"><a href="stills.html">Still views</a><button id="theme" aria-pressed="false">Dark</button><a href="full.html" title="Original model with construction and electrical tools">Full model ↗</a></div></header>
+<main><div id="ground"></div><div id="viewport" data-rooms="rooms-46ebb110c2.js" data-surfaces="surfaces-72b41653b3.js"></div><section id="model-mode" aria-label="Model view">
 <button data-mode="exterior" aria-pressed="true">Exterior</button><button data-mode="construction" aria-pressed="false">Construction</button><button data-mode="xray" aria-pressed="false">X-ray</button>
-<a class="room-link" href="inside.html?v=abd050d23b">See inside</a><a class="room-link" href="inside.html?v=abd050d23b#electrical">Electrical</a>
+<a class="room-link" href="inside.html?v=3566c30d2b">See inside</a><a class="room-link" href="inside.html?v=3566c30d2b#electrical">Electrical</a>
 <button id="grounds" data-src="grounds-8473353f7c.js" aria-pressed="false">Site</button>
 <button id="compare" aria-pressed="false">Compare</button>
 </section><section id="site-panel" hidden aria-label="Site context"><select id="site-view" aria-label="Site viewpoint"><option value="0">Site overview</option><option value="1">Site plan</option><option value="2">Approach</option><option value="3">Outbuildings</option><option value="4">Pool &amp; slope</option><option value="5">Entry façade</option><option value="6">Pool façade</option></select>
@@ -226,7 +228,7 @@ dialog.link-card::backdrop{background:#18252085;backdrop-filter:blur(3px)}
 </section>
 <p id="build-caption"></p><div class="palette" aria-label="Finish"><button style="--tone:#985333">Corten</button><button style="--tone:#3d4241">Charcoal</button><button style="--tone:linear-gradient(135deg,#3d4241 50%,#985333 50%)">Mixed</button><button style="--tone:#ede9df">Warm white</button></div>
 <p id="quality">Indicative finishes · Visual guide only</p></footer>
-<script src="exterior-fcb92f21fe.js" defer></script>
+<script src="exterior-fad7447047.js" defer></script>
 <script>
 const loading=document.getElementById('loading');
 function unavailable(){

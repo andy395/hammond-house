@@ -21,6 +21,8 @@ footer p{color:#656b62;font-size:12px;text-align:right}
 @media(max-width:1040px){header{flex-wrap:wrap}nav{order:3;justify-content:center;width:100%;background:transparent;border:none;padding:0}nav button{flex:1}header,footer{padding:14px 2.5%}footer{flex-direction:column}footer p{text-align:center}}
 @media(max-width:650px){header{gap:10px}.brand{gap:6px}.brand svg{width:23px}h1{font-size:20px}.eyebrow{font-size:8px;letter-spacing:1px}button,nav button,.palette button{font-size:12px;padding:9px 7px}.tools{top:auto;bottom:10px;transform:none;right:50%;translate:50% 0;flex-direction:row}.palette{gap:3px;flex-wrap:wrap;justify-content:center}.palette button{gap:5px}.palette button:before{width:14px;height:14px}#info{font-size:11px;top:14px}footer{gap:5px}footer p{font-size:11px}.switch{padding:2px}}
 @media(max-height:520px){header,footer{padding:4px 1%}header{gap:2px;flex-wrap:nowrap}.brand svg,.eyebrow,footer p,#info{display:none}h1{font-size:18px}.switch{order:4}nav{width:auto}button,.palette button{font-size:11px;padding:6px}footer{flex-direction:row;justify-content:center}.tools{right:10px;top:50%;transform:translateY(-50%);translate:none;flex-direction:column;bottom:auto}}
+@media(max-width:480px){header .brand svg,.brand .eyebrow{display:none}.brand h1{font-size:16px}.switch button{padding:9px 5px;font-size:11px}.switch{gap:1px}}
+@media(max-width:355px){.brand h1{max-width:85px}}
 header{padding:16px 2.5%;gap:12px}
 .go,.zoom{display:flex;align-items:center;gap:6px}
 .go a,#original,#loading a{font-size:14px;font-weight:600;text-decoration:none;color:#884121;padding:10px;border-radius:7px;white-space:nowrap}
@@ -237,7 +239,7 @@ dialog.link-card::backdrop{background:#18252085;backdrop-filter:blur(3px)}
    reg.active.postMessage('status',[msg.port2]);
   });
   // Older packs can still answer "ready" while missing this release's room data.
-  const current=stamp&&await Promise.all(['rooms-46ebb110c2.js','exterior-fcb92f21fe.js'].map(async name=>{
+  const current=stamp&&await Promise.all(['rooms-46ebb110c2.js','exterior-fad7447047.js'].map(async name=>{
    const hit=await caches.match(new URL(name,scope).href);
    return !!hit;
   })).then(hits=>hits.every(Boolean));
